@@ -35,16 +35,29 @@ export function LanguageBar({ lang, onChange }: { lang: Lang; onChange: (l: Lang
   );
 }
 
-export function MicButton({ mode, onPress, lang, disabled }: { mode: VoiceMode; onPress: () => void; lang: Lang; disabled?: boolean }) {
+export function MicButton({
+  mode,
+  onPress,
+  lang,
+  disabled,
+  compact = false,
+}: {
+  mode: VoiceMode;
+  onPress: () => void;
+  lang: Lang;
+  disabled?: boolean;
+  /** Smaller, side-by-side layout once a conversation is under way, so the sticky bar doesn't hide the screen. */
+  compact?: boolean;
+}) {
   const listening = mode === "listening";
   const speaking = mode === "speaking";
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className={`flex items-center ${compact ? "flex-row gap-4" : "flex-col gap-3"}`}>
       <button
         onClick={onPress}
         disabled={disabled}
         aria-label={listening ? "Stop listening" : "Tap and speak"}
-        className={`relative w-36 h-36 sm:w-44 sm:h-44 rounded-full grid place-items-center shadow-xl transition focus:outline-none focus-visible:ring-8 focus-visible:ring-saffron-500/50 disabled:opacity-40 ${
+        className={`relative ${compact ? "w-24 h-24 shrink-0" : "w-36 h-36 sm:w-44 sm:h-44"} rounded-full grid place-items-center shadow-xl transition focus:outline-none focus-visible:ring-8 focus-visible:ring-saffron-500/50 disabled:opacity-40 ${
           listening ? "bg-red-600 text-white" : speaking ? "bg-rail-800 text-white" : "bg-saffron-500 text-rail-900 hover:bg-saffron-600"
         }`}
       >
@@ -55,11 +68,17 @@ export function MicButton({ mode, onPress, lang, disabled }: { mode: VoiceMode; 
           </>
         )}
         <span className="relative">
-          {listening ? <StopIcon className="w-14 h-14" /> : speaking ? <Wave /> : <MicIcon className="w-16 h-16 sm:w-20 sm:h-20" />}
+          {listening ? (
+            <StopIcon className={compact ? "w-10 h-10" : "w-14 h-14"} />
+          ) : speaking ? (
+            <Wave />
+          ) : (
+            <MicIcon className={compact ? "w-12 h-12" : "w-16 h-16 sm:w-20 sm:h-20"} />
+          )}
         </span>
       </button>
-      <div className="text-2xl font-bold text-center" aria-live="polite">
-        <Bi k={listening ? "ui.listening" : speaking ? "ui.speaking" : "ui.tapToSpeak"} lang={lang} className="items-center" />
+      <div className={`${compact ? "text-xl text-left" : "text-2xl text-center"} font-bold`} aria-live="polite">
+        <Bi k={listening ? "ui.listening" : speaking ? "ui.speaking" : "ui.tapToSpeak"} lang={lang} className={compact ? "items-start" : "items-center"} />
       </div>
     </div>
   );

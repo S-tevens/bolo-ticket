@@ -21,6 +21,15 @@ Then open **http://localhost:3000**.
 - Use **Chrome or Edge** for speech recognition, and allow the microphone when asked. `localhost` counts as a secure context.
 - In other browsers, or if the mic is blocked, use the **"Station helper: type instead"** box. It runs the same flow.
 
+## What the passenger sees
+
+- **Hands-free conversation.** Tap the mic once. After that, the kiosk listens again by itself after every question, with a short beep when it starts and stops listening. It stops after two silent tries and asks for a tap. Turn it off with the **Hands-free** switch.
+- **"Understood so far" chips**: destination, passengers, class and time fill in as they are heard. The one being asked about is highlighted.
+- **A step bar** in the passenger's language: Where → How many → Check → Pay → Ticket.
+- **A conversation log** of the last few turns, kept in memory only and cleared with the session.
+- **A+ Large text** for passengers with weak eyesight.
+- **The machine screen** cycles its greeting through all six languages while it waits.
+
 Without Docker (Node 20+):
 
 ```bash
@@ -36,7 +45,7 @@ npm test         # parser, station matcher and full conversation tests
 | `/` | The ticket machine in the station. Tap its **screen** to zoom into the kiosk, or tap its **mic** to start speaking straight away. **View machine** zooms back out, and a printed ticket slides out of the tray. |
 | `/kiosk` | The kiosk on its own, full screen (also `/?kiosk`) |
 | `/compare` | The same task as a manual form, timed against the last voice request, with a check that both produce identical ticket details |
-| `/admin` | Session metrics: language, turns, corrections, recognition failures, helper fallback, time to ticket. Kept in memory only; no audio or transcripts are stored. |
+| `/admin` | Session metrics: language, turns, corrections, recognition failures, helper fallback, time to ticket, plus charts of the language mix and voice vs form time. Kept in memory only; no audio or transcripts are stored. |
 
 ## Demo script (about 90 seconds)
 
@@ -74,6 +83,8 @@ npm test         # parser, station matcher and full conversation tests
 | Language or voice not supported by the browser | Explains the fallback and offers "speak in Hindi" or "helper types instead". |
 | Mic blocked or no speech recognition | Opens a separate text input for a station helper. |
 | Wrong detail heard | A read-back always comes before payment. "Nahi, teen log" changes only the count. |
+| Passenger missed the question | "Kya bola?", "dobara boliye", "আবার বলুন" or "say that again" repeats it without changing anything. |
+| Hands-free mic hears nothing | Stops listening after 2 silent tries and shows "tap the mic to speak", so it never loops. |
 | Passenger goes quiet | Prompts once after 8 seconds, then clears the session 30 seconds later. |
 | Pause, cancel, start again | "ruko" (wait), "cancel", "band karo" (stop), "phir se" (start again). |
 

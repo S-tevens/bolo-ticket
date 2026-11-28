@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { HelperInput } from "../components/HelperInput";
 import { StatusBanner } from "../components/StatusBanner";
@@ -12,10 +12,29 @@ import { TicketScreen } from "./screens/TicketScreen";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { useKiosk } from "./useKiosk";
 
-export default function KioskPage() {
+interface KioskPageProps {
+  /** When shown inside the machine view: zoom back out to the machine. */
+  onExit?: () => void;
+  /** Increments when the passenger pressed the machine's mic module: start listening right away. */
+  micRequest?: number;
+  /** Reports the issued ticket number (or null) so the machine can show a ticket in its tray. */
+  onTicket?: (ticketNo: string | null) => void;
+}
+
+export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPageProps = {}) {
   const k = useKiosk();
   const { state, mode, interim, micIssue } = k;
   const [helperOpen, setHelperOpen] = useState(false);
+
+  const micTapRef = useRef(k.micTap);
+  micTapRef.current = k.micTap;
+  useEffect(() => {
+    if (micRequest > 0) micTapRef.current();
+  }, [micRequest]);
+
+  useEffect(() => {
+    onTicket?.(state.screen === "ticket" ? state.ticketNo : null);
+  }, [state.screen, state.ticketNo, onTicket]);
 
   // Open the helper input automatically when the mic can't be used.
   useEffect(() => {
@@ -37,7 +56,14 @@ export default function KioskPage() {
                 {ORIGIN.name} ({ORIGIN.code}) · Unreserved General tickets
               </div>
             </div>
-            <span className="shrink-0 rounded-lg bg-red-600 px-3 py-1 text-sm font-bold tracking-wide">DEMO</span>
+            <div className="shrink-0 flex flex-col items-end gap-2">
+              <span className="rounded-lg bg-red-600 px-3 py-1 text-sm font-bold tracking-wide">DEMO</span>
+              {onExit && (
+                <button onClick={onExit} className="rounded-lg border border-white/40 px-3 py-1 text-sm font-semibold hover:bg-white/10">
+                  ⤢ View machine
+                </button>
+              )}
+            </div>
           </div>
           <LanguageBar lang={state.lang} onChange={k.setLang} />
         </div>

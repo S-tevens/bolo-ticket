@@ -104,3 +104,14 @@ describe("parse — intents", () => {
     expect(parse("ATM kahan hai?").helpTopic).toBe("unknown");
   });
 });
+
+describe("parse — repeat requests", () => {
+  it.each(["kya bola", "dobara boliye", "phir se bolo", "আবার বলুন", "say that again", "மீண்டும் சொல்லுங்க"])("%s", (text) => {
+    expect(parse(text).repeat).toBe(true);
+  });
+  it("'phir se' alone still means start again", () => {
+    const p = parse("phir se");
+    expect(p.restart).toBe(true);
+    expect(p.repeat).toBe(false);
+  });
+});

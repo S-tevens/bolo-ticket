@@ -9,6 +9,9 @@ const CANCEL = ["cancel", "radd", "रद्द", "বাতিল", "ବାତ�
 const CANCEL_PHRASES = ["band karo", "बंद करो", "khatam karo", "खत्म करो", "rehne do", "रहने दो"];
 const PAUSE = ["ruko", "rukiye", "rukie", "ruk", "wait", "pause", "रुको", "रुकिए", "रुकीं", "থামো", "দাঁড়ান", "ରୁହ", "ରୁହନ୍ତୁ", "காத்திரு", "nillu", "நில்லு"];
 const RESTART_PHRASES = ["phir se", "fir se", "shuru se", "start again", "new ticket", "naya ticket", "फिर से", "शुरू से", "नया टिकट", "নতুন টিকিট", "ନୂଆ ଟିକେଟ", "புதிய டிக்கெட்", "restart"];
+const REPEAT = ["dobara", "dubara", "dobaara", "दोबारा", "दुबारा", "repeat", "meendum", "மீண்டும்", "ଆଉଥରେ"];
+const REPEAT_PHRASES = ["kya bola", "kya kaha", "kya boli", "phir bolo", "fir bolo", "phir se bolo", "fir se bolo", "phir se boliye", "fir se boliye",
+  "क्या बोला", "क्या कहा", "फिर बोलो", "फिर से बोलो", "फिर से बोलिए", "abar bolun", "abar bolo", "আবার বলুন", "আবার বলো", "say again", "say that again", "pardon"];
 
 const LANG_NAMES: Record<Lang, string[]> = {
   hi: ["hindi", "हिंदी", "हिन्दी", "হিন্দি", "ହିନ୍ଦୀ", "இந்தி", "ஹிந்தி"],
@@ -32,6 +35,7 @@ export function detectIntents(tokens: string[], norm: string) {
     cancel: has(tokens, CANCEL) || hasPhrase(norm, CANCEL_PHRASES),
     pause: has(tokens, PAUSE),
     restart: hasPhrase(norm, RESTART_PHRASES),
+    repeat: has(tokens, REPEAT) || hasPhrase(norm, REPEAT_PHRASES),
   };
 }
 

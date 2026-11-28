@@ -87,3 +87,38 @@ describe("failure handling", () => {
     expect(r.state.order.dest?.code).toBe("HWH");
   });
 });
+
+describe("hands-free listening and repeat", () => {
+  it("asks to listen after a question, but not on payment, ticket or pause", () => {
+    let s = initialState("hi");
+    let r = step(s, { type: "start" });
+    expect(r.listen).toBe(true);
+    r = step(r.state, say("Do log Patliputra, do bade"));
+    expect(r.state.screen).toBe("confirm");
+    expect(r.listen).toBe(true);
+    r = step(r.state, say("haan"));
+    expect(r.state.screen).toBe("payment");
+    expect(r.listen).toBe(false);
+    r = step(r.state, { type: "paid" });
+    expect(r.listen).toBe(false);
+    s = step(step(initialState("hi"), { type: "start" }).state, say("ruko")).state;
+    expect(s.paused).toBe(true);
+    expect(step(initialState("hi"), { type: "cancel" }).listen).toBe(false);
+  });
+
+  it("'kya bola?' repeats the pending question without changing the order", () => {
+    const r1 = run([{ type: "start" }, say("Do log Patna")]);
+    const r2 = run([say("kya bola?")], r1.state);
+    expect(r2.state.pending).toBe("which");
+    expect(r2.state.order).toEqual(r1.state.order);
+    expect(r2.said[0].join(" ")).toBe(r1.said[1].join(" "));
+    expect(r2.metrics).not.toContain("failure");
+  });
+
+  it("'phir se boliye' repeats the read-back instead of restarting", () => {
+    const r1 = run([{ type: "start" }, say("Do log Patliputra, do bade")]);
+    const r2 = run([say("phir se boliye")], r1.state);
+    expect(r2.state.screen).toBe("confirm");
+    expect(r2.metrics).not.toContain("cancelled");
+  });
+});

@@ -55,6 +55,8 @@ export interface Parsed {
   cancel: boolean;
   pause: boolean;
   restart: boolean;
+  /** "Kya bola?", "dobara boliye": say the last question again. */
+  repeat: boolean;
   switchLang?: Lang;
   helpTopic?: HelpTopic;
 }

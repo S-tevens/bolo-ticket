@@ -52,6 +52,8 @@ export interface StepResult {
   state: KioskState;
   say: string[];
   metrics: MetricEvent[];
+  /** True when the kiosk just asked a question the passenger should answer by voice (hands-free mode). */
+  listen: boolean;
 }
 
 /** Recognition confidence below this (when nothing useful was parsed) counts as "unclear". */
@@ -81,6 +83,11 @@ export function initialState(lang: Lang = "hi"): KioskState {
 
 // ---------- helpers ----------
 
+/** Hands-free: listen again only after a spoken question on the order or read-back screen. */
+export function expectsAnswer(s: KioskState, say: string[]): boolean {
+  return say.length > 0 && !s.paused && (s.screen === "order" || s.screen === "confirm");
+}
+
 class Out {
   say: string[] = [];
   metrics: MetricEvent[] = [];
@@ -95,7 +102,7 @@ class Out {
     this.s.kioskLine = this.say.join(" ");
   }
   done(): StepResult {
-    return { state: this.s, say: this.say, metrics: this.metrics };
+    return { state: this.s, say: this.say, metrics: this.metrics, listen: expectsAnswer(this.s, this.say) };
   }
 }
 
@@ -314,13 +321,13 @@ export function step(prev: KioskState, e: KioskEvent): StepResult {
 
     case "reset": {
       const r = reset(s);
-      return { state: r, say: [], metrics: [] };
+      return { state: r, say: [], metrics: [], listen: false };
     }
 
     case "silence": {
       if (prev.silencePrompted || s.screen === "ticket") {
         const r = reset(s);
-        return { state: r, say: [], metrics: s.screen === "ticket" ? [] : ["timeout"] };
+        return { state: r, say: [], metrics: s.screen === "ticket" ? [] : ["timeout"], listen: false };
       }
       o.line("silence");
       s.silencePrompted = true;
@@ -421,6 +428,13 @@ function handleUtterance(o: Out, prev: KioskState, e: Extract<KioskEvent, { type
 
   // Commands that work on every screen.
   if (p.cancel) return step(prev, { type: "cancel" });
+  // "Kya bola?" must win over "phir se" (start again), since "phir se bolo" means "say it again".
+  if (p.repeat) {
+    if (s.screen === "welcome") s.screen = "order";
+    repeatQuestion(o);
+    if (!o.say.length) o.line("askDestination");
+    return o.done();
+  }
   if (p.restart) {
     const r = new Out(reset(s));
     r.s.screen = "order";

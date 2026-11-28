@@ -2,11 +2,32 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { config } from "../config";
 import { metrics, type OrderSummary } from "../metrics/metricsStore";
+import { earcon } from "../speech/earcons";
 import { speech, type RecognitionError } from "../speech/speechService";
 import type { Lang } from "../types";
 import { initialState, step, type KioskEvent, type KioskState, type PayMethod } from "./kioskMachine";
 
 export type VoiceMode = "idle" | "listening" | "speaking";
+
+/** One line of the on-screen conversation log. Kept in memory only, never stored or sent anywhere. */
+export interface Turn {
+  id: number;
+  who: "kiosk" | "passenger";
+  text: string;
+  viaHelper?: boolean;
+}
+const MAX_TURNS = 8;
+/** Hands-free listening stops after this many silent attempts in a row; the passenger taps the mic instead. */
+export const MAX_AUTO_MISSES = 2;
+const AUTO_KEY = "bolo.autoListen";
+
+function loadAuto(): boolean {
+  try {
+    return window.localStorage.getItem(AUTO_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
 
 const summary = (s: KioskState): OrderSummary | undefined =>
   s.order.dest
@@ -21,6 +42,13 @@ export function useKiosk() {
   const [micIssue, setMicIssue] = useState<RecognitionError | null>(() => (speech.canRecognize() ? null : "unsupported"));
   const speakToken = useRef(0);
   const listenRef = useRef<() => void>(() => {});
+  const [autoListen, setAutoListenState] = useState(loadAuto);
+  const autoRef = useRef(autoListen);
+  const missesRef = useRef(0);
+  const micIssueRef = useRef(micIssue);
+  micIssueRef.current = micIssue;
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const turnId = useRef(0);
   const [, setVoicesVersion] = useState(0);
   useEffect(() => speech.onVoicesChanged(() => setVoicesVersion((v) => v + 1)), []);
 
@@ -30,17 +58,27 @@ export function useKiosk() {
   };
 
   const dispatch = useCallback(async (e: KioskEvent, opts: { listenAfter?: boolean } = {}) => {
+    const prevScreen = ref.current.screen;
     const r = step(ref.current, e);
     ref.current = r.state;
     setState(r.state);
     metrics.record(r.metrics, r.state.lang, summary(r.state));
+    setTurns((old) => {
+      let next = r.state.screen === "welcome" && prevScreen !== "welcome" ? [] : old;
+      if (e.type === "utterance") next = [...next, { id: ++turnId.current, who: "passenger", text: e.text, viaHelper: e.viaHelper }];
+      if (r.say.length) next = [...next, { id: ++turnId.current, who: "kiosk", text: r.say.join(" ") }];
+      return next.slice(-MAX_TURNS);
+    });
+    const listenAfter =
+      opts.listenAfter ??
+      (autoRef.current && r.listen && missesRef.current < MAX_AUTO_MISSES && !micIssueRef.current && speech.canRecognize());
     if (!r.say.length) return;
     const token = ++speakToken.current;
     setMode("speaking");
     await speech.speak(r.say.join(" "), r.state.lang);
     if (token !== speakToken.current) return; // a newer line or a mic press interrupted this one
     setMode("idle");
-    if (opts.listenAfter) listenRef.current();
+    if (listenAfter) listenRef.current();
   }, []);
 
   const listen = useCallback(() => {
@@ -52,17 +90,25 @@ export function useKiosk() {
     speakToken.current++;
     setInterim("");
     setMode("listening");
+    earcon("start");
     speech.listen(ref.current.lang, {
       onInterim: setInterim,
       onResult: (r) => {
+        missesRef.current = 0;
         setInterim(r.text);
         void dispatch({ type: "utterance", text: r.text, confidence: r.confidence });
       },
       onError: (err) => {
-        if (err === "no-speech") void dispatch({ type: "noSpeech" });
+        if (err === "no-speech") {
+          missesRef.current += 1;
+          void dispatch({ type: "noSpeech" });
+        }
         else if (err !== "aborted") setMicIssue(err);
       },
-      onEnd: () => setMode((m) => (m === "listening" ? "idle" : m)),
+      onEnd: () => {
+        earcon("end");
+        setMode((m) => (m === "listening" ? "idle" : m));
+      },
     });
   }, [dispatch]);
   listenRef.current = listen;
@@ -74,6 +120,7 @@ export function useKiosk() {
       return;
     }
     beginSession();
+    missesRef.current = 0;
     metrics.record(["tap"], ref.current.lang);
     if (ref.current.screen === "welcome") void dispatch({ type: "start" }, { listenAfter: true });
     else listen();
@@ -88,7 +135,8 @@ export function useKiosk() {
         ref.current = step(ref.current, { type: "start" }).state;
       }
       setInterim(text);
-      void dispatch({ type: "utterance", text, confidence: 1, viaHelper: true });
+      // The helper is typing, so don't open the mic after the reply.
+      void dispatch({ type: "utterance", text, confidence: 1, viaHelper: true }, { listenAfter: false });
     },
     [dispatch],
   );
@@ -113,6 +161,20 @@ export function useKiosk() {
   return {
     state,
     mode,
+    turns,
+    autoListen,
+    setAutoListen: (on: boolean) => {
+      autoRef.current = on;
+      missesRef.current = 0;
+      setAutoListenState(on);
+      try {
+        window.localStorage.setItem(AUTO_KEY, on ? "on" : "off");
+      } catch {
+        // private mode: the toggle still works for this visit
+      }
+    },
+    /** Hands-free listening gave up after repeated silence: show a "tap the mic" hint. */
+    autoStopped: autoListen && missesRef.current >= MAX_AUTO_MISSES,
     interim,
     micIssue,
     clearMicIssue: () => setMicIssue(null),
@@ -130,6 +192,7 @@ export function useKiosk() {
     cancel: () => tapEvent({ type: "cancel" }),
     newTicket: () => {
       speech.stopSpeaking();
+      missesRef.current = 0;
       void dispatch({ type: "reset" });
     },
     setLang: (lang: Lang) => {

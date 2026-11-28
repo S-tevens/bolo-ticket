@@ -1,0 +1,9 @@
+{
+  "note": "DEMO FARES — fictional formula, not real Indian Railways fares.",
+  "classes": {
+    "GEN": { "label": "General (Unreserved)", "base": 20, "perKm": 0.22, "reservesSeat": false },
+    "SL": { "label": "Sleeper", "base": 40, "perKm": 0.45, "reservesSeat": true }
+  },
+  "childFactor": 0.5,
+  "childMaxAge": 11
+}

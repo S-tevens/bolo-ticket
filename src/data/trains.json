@@ -1,0 +1,15 @@
+{
+  "note": "SAMPLE TIMETABLE — fictional trains for demo only. Not real Indian Railways data.",
+  "trains": [
+    { "number": "90101", "name": "Sample Ganga Express", "departs": "21:15", "platform": "4", "stops": ["VSKP", "BAM", "BBS", "CTC", "KGP", "ASN", "DHN", "GAYA", "PPTA", "DNR", "ARA", "BXR", "BSB", "GKP"] },
+    { "number": "90102", "name": "Sample Magadh Mail", "departs": "06:10", "platform": "7", "stops": ["VSKP", "BBS", "KGP", "ASN", "DHN", "GAYA", "PNBE", "BGP", "KIR", "PRNA"] },
+    { "number": "90103", "name": "Sample Howrah Link", "departs": "08:45", "platform": "2", "stops": ["VSKP", "BAM", "BBS", "CTC", "BLS", "KGP", "HWH"] },
+    { "number": "90104", "name": "Sample Sealdah Night", "departs": "23:30", "platform": "9", "stops": ["VSKP", "BBS", "KGP", "SDAH", "MLDT", "NJP", "GHY"] },
+    { "number": "90105", "name": "Sample Jharkhand Express", "departs": "17:40", "platform": "5", "stops": ["VSKP", "SBP", "TATA", "RNC", "JSME"] },
+    { "number": "90106", "name": "Sample Mithila Express", "departs": "19:05", "platform": "11", "stops": ["HYB", "PRYJ", "BSB", "CPR", "SV", "MFP", "SPJ", "DBG"] },
+    { "number": "90107", "name": "Sample Purushottam Link", "departs": "12:20", "platform": "3", "stops": ["BAM", "BBS", "CTC", "PURI"] },
+    { "number": "90108", "name": "Sample Awadh Express", "departs": "15:50", "platform": "6", "stops": ["HYB", "PRYJ", "LKO", "GKP"] },
+    { "number": "90109", "name": "Sample Southern Shuttle", "departs": "07:30", "platform": "1", "stops": ["TPTY", "SBC", "CBE", "MDU"] },
+    { "number": "90110", "name": "Sample Patna Superfast", "departs": "22:40", "platform": "8", "stops": ["HYB", "PRYJ", "BSB", "BXR", "ARA", "DNR", "PNBE"] }
+  ]
+}

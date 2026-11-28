@@ -1,4 +1,6 @@
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useState } from "react";
+import { t } from "../i18n/prompts";
+import type { Lang } from "../types";
 import { CashSlot, MicModule, Module, QrScanner, SpeakerGrille, TicketTray, TrainArt } from "./parts";
 
 const STEPS: [string, string][] = [
@@ -116,7 +118,29 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
 });
 
 /** A live-looking miniature of the kiosk's welcome screen, sized with container units so it scales with the machine. */
+// Attract mode: the greeting cycles through the kiosk's languages, like a real idle screen.
+const ATTRACT: { lang: Lang; pill: string }[] = [
+  { lang: "hi", pill: "हिंदी" },
+  { lang: "bho", pill: "भोजपुरी" },
+  { lang: "bn", pill: "বাংলা" },
+  { lang: "or", pill: "ଓଡ଼ିଆ" },
+  { lang: "ta", pill: "தமிழ்" },
+  { lang: "en", pill: "English" },
+];
+
+function useAttractIndex(): number {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % ATTRACT.length), 2200);
+    return () => window.clearInterval(id);
+  }, []);
+  return i;
+}
+
 function MiniWelcome() {
+  const active = useAttractIndex();
+  const lang = ATTRACT[active].lang;
   return (
     <div className="absolute inset-0 flex flex-col">
       <div className="bg-rail-900 text-white flex items-center justify-between" style={{ padding: "2.5cqw 4cqw" }}>
@@ -128,10 +152,10 @@ function MiniWelcome() {
         </span>
       </div>
       <div className="bg-rail-900 flex justify-center flex-wrap" style={{ gap: "1.2cqw", padding: "0 4cqw 2.4cqw" }}>
-        {["हिंदी", "भोजपुरी", "বাংলা", "ଓଡ଼ିଆ", "தமிழ்", "English"].map((l, i) => (
+        {ATTRACT.map(({ pill: l }, i) => (
           <span
             key={l}
-            className={`rounded-full font-semibold ${i === 0 ? "bg-saffron-500 text-rail-900" : "border border-white/40 text-white"}`}
+            className={`rounded-full font-semibold transition-colors duration-300 ${i === active ? "bg-saffron-500 text-rail-900" : "border border-white/40 text-white"}`}
             style={{ fontSize: "2.4cqw", padding: "0.6cqw 2cqw" }}
           >
             {l}
@@ -139,8 +163,8 @@ function MiniWelcome() {
         ))}
       </div>
       <div className="flex-1 flex flex-col items-center justify-center text-center" style={{ gap: "2.4cqw", padding: "3cqw" }}>
-        <div className="font-extrabold text-rail-900 leading-tight" style={{ fontSize: "6.4cqw" }}>
-          नमस्ते! बोलिए, कहाँ जाना है?
+        <div key={lang} className="zoom-fade-in font-extrabold text-rail-900 leading-tight" style={{ fontSize: "6.4cqw", minHeight: "16cqw" }}>
+          {t("welcome", lang)}
         </div>
         <div className="text-slate-500" style={{ fontSize: "3cqw" }}>
           Namaste! Tell me, where do you want to go?

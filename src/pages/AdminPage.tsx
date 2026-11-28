@@ -9,6 +9,27 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
+/** A plain CSS bar chart: one labelled row per item, bar length relative to the largest value. */
+function Bars({ rows, format = String }: { rows: { label: string; value: number; tone?: string }[]; format?: (v: number) => string }) {
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <ul className="flex flex-col gap-2">
+      {rows.map((r) => (
+        <li key={r.label} className="grid grid-cols-[7.5rem_1fr_4.5rem] items-center gap-3 text-sm">
+          <span className="text-slate-600 truncate">{r.label}</span>
+          <span className="h-5 rounded-full bg-slate-100 overflow-hidden">
+            <span
+              className={`block h-full rounded-full transition-[width] duration-700 ${r.tone ?? "bg-rail-700"}`}
+              style={{ width: `${(r.value / max) * 100}%` }}
+            />
+          </span>
+          <b className="text-right tabular-nums">{format(r.value)}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const langName = (code: string) => LANGS.find((l) => l.code === code)?.english ?? code;
 
 /** Operator view of the impact metrics. Kept in memory only — no audio or transcripts are stored. */
@@ -20,6 +41,9 @@ export default function AdminPage() {
   const ttt = tickets.map(timeToTicket).filter((x): x is number => x !== undefined);
   const byLang = new Map<string, number>();
   voice.forEach((s) => s.langsUsed.forEach((l) => byLang.set(l, (byLang.get(l) ?? 0) + 1)));
+
+  const voiceConfirm = median(voice.map(timeToConfirm).filter((x): x is number => x !== undefined));
+  const formConfirm = median(all.filter((s) => s.mode === "manual").map(timeToConfirm).filter((x): x is number => x !== undefined));
 
   const tiles = [
     ["Voice sessions", String(voice.length)],
@@ -56,16 +80,27 @@ export default function AdminPage() {
           ))}
         </section>
 
-        {byLang.size > 0 && (
-          <section className="bg-white rounded-2xl shadow-sm p-4">
-            <h2 className="font-bold mb-2">Sessions by language</h2>
-            <div className="flex flex-wrap gap-2">
-              {[...byLang.entries()].map(([l, n]) => (
-                <span key={l} className="rounded-full bg-rail-100 px-3 py-1">
-                  {langName(l)}: <b>{n}</b>
-                </span>
-              ))}
-            </div>
+        {(byLang.size > 0 || voiceConfirm !== undefined || formConfirm !== undefined) && (
+          <section className="grid md:grid-cols-2 gap-3">
+            {byLang.size > 0 && (
+              <div className="bg-white rounded-2xl shadow-sm p-4">
+                <h2 className="font-bold mb-3">Sessions by language</h2>
+                <Bars rows={[...byLang.entries()].sort((a, b) => b[1] - a[1]).map(([l, n]) => ({ label: langName(l), value: n }))} />
+              </div>
+            )}
+            {(voiceConfirm !== undefined || formConfirm !== undefined) && (
+              <div className="bg-white rounded-2xl shadow-sm p-4">
+                <h2 className="font-bold mb-1">Median time to confirmed details</h2>
+                <p className="text-xs text-slate-500 mb-3">Voice kiosk vs the manual form on /compare. Shorter is better.</p>
+                <Bars
+                  format={(v) => fmtSeconds(v)}
+                  rows={[
+                    ...(voiceConfirm !== undefined ? [{ label: "🎤 Voice", value: voiceConfirm, tone: "bg-saffron-500" }] : []),
+                    ...(formConfirm !== undefined ? [{ label: "⌨ Form", value: formConfirm, tone: "bg-slate-500" }] : []),
+                  ]}
+                />
+              </div>
+            )}
           </section>
         )}
 

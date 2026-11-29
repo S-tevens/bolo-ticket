@@ -15,9 +15,10 @@
 docker compose up --build
 ```
 
-Then open **http://localhost:3000**.
+Then open **http://localhost:3000**. This starts two containers: the web app (nginx, port 3000) and the API (`/api`, reached through nginx).
 
 - No API keys and no `.env` file are needed.
+- **Optional, better speech:** put a Wispr Flow key in `.env` as `WISPR_API_KEY=...` and run `docker compose up --build` again. The kiosk then records your voice and the API sends it to Wispr for transcription. The key stays on the server and is never sent to the browser. The footer shows which engine is listening ("Wispr Flow speech" or "Browser speech"). If Wispr fails twice in a row, the kiosk switches back to browser speech by itself.
 - Use **Chrome or Edge** for speech recognition, and allow the microphone when asked. `localhost` counts as a secure context.
 - In other browsers, or if the mic is blocked, use the **"Station helper: type instead"** box. It runs the same flow.
 
@@ -30,13 +31,16 @@ Then open **http://localhost:3000**.
 - **A+ Large text** for passengers with weak eyesight.
 - **The machine screen** cycles its greeting through all six languages while it waits.
 
-Without Docker (Node 20+):
+Without Docker (Node 22.13+; Node 24 recommended):
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm test         # parser, station matcher and full conversation tests
+npm run dev:api  # API on :8080 (SQLite in ./data)
+npm run dev      # http://localhost:3000, forwards /api to :8080
+npm test         # parser, matcher, conversation, audio and API server tests
 ```
+
+The kiosk also runs without the API (just `npm run dev`). Tickets are then issued offline, marked "OFFLINE ISSUE · NOT VERIFIABLE", and metrics stay in the browser tab.
 
 ## Pages
 
@@ -45,7 +49,8 @@ npm test         # parser, station matcher and full conversation tests
 | `/` | The ticket machine on a station platform, next to a yellow **स्केलर × विस्पर / SCALER × WISPR** station board. Tap its **screen** to zoom into the kiosk, or tap its **mic** to start speaking straight away. **View machine** zooms back out, and a printed ticket slides out of the tray. |
 | `/kiosk` | The kiosk on its own, full screen (also `/?kiosk`) |
 | `/compare` | The same task as a manual form, timed against the last voice request, with a check that both produce identical ticket details |
-| `/admin` | Session metrics: language, turns, corrections, recognition failures, helper fallback, time to ticket, plus charts of the language mix and voice vs form time. Kept in memory only; no audio or transcripts are stored. |
+| `/admin` | Session metrics: language, turns, corrections, recognition failures, helper fallback, time to ticket, plus charts of the language mix and voice vs form time. Saved by the API in SQLite (counts and timings only; no audio or transcripts are stored). |
+| `/verify/:id` | What a ticket checker sees after scanning the QR code on a ticket: **✓ Genuine** with the journey details, or **✗ Not valid** for an unknown or altered ticket |
 
 ## Demo script (about 90 seconds)
 
@@ -61,12 +66,22 @@ npm test         # parser, station matcher and full conversation tests
 ## How it works
 
 ```
- mic (push-to-talk) ─► speechService ─► parser ─► kioskMachine ─► UI + spoken reply
-   Web Speech API       (swappable)      slots      one question     in the passenger's
-                                         intents    at a time        language
+ mic ─► speech engine ─────────────► best transcript ─► parser ─► kioskMachine ─► UI + spoken reply
+        browser Web Speech API        (of the engine's    slots      one question    in the passenger's
+        or Wispr Flow via /api         alternatives)      intents    at a time       language
+                                                                          │
+                                       payment done ─► POST /api/tickets ─┴─► signed ticket + QR ─► /verify
 ```
 
-- **`src/speech/speechService.ts`**: speech recognition and speech synthesis behind one `SpeechProvider` interface. The browser implementation needs no key and can be replaced by a cloud or on-device engine (e.g. Whisper or IndicConformer) without changing the UI.
+- **`src/speech/speechService.ts`**: one `SpeechProvider` interface for listening and speaking.
+  - **Browser engine:** the Web Speech API, no key. In Chrome the audio is processed by Google's speech service, in Edge by Microsoft's.
+  - **Wispr engine** (`src/speech/wisprSpeech.ts`): records 16 kHz mono WAV with an AudioWorklet, detects the end of speech from loudness against a learned noise floor (`src/speech/wav.ts`), and sends it to `/api/transcribe`. Station names go to Wispr as vocabulary so it spells them the way the matcher expects.
+  - **`src/nlu/alternatives.ts`:** engines return several guesses; the kiosk acts on a lower guess when it's clearly more useful (for example it names a station and the first guess doesn't).
+- **`server/`**: the API (Node 24, no runtime dependencies, built-in SQLite).
+  - `POST /api/tickets` validates the request, computes the fare with the same rules as the kiosk (`src/shared/fare.ts`), issues a booking ID and signs it with HMAC-SHA256.
+  - `GET /api/tickets/:id?s=` checks a scanned ticket.
+  - `PUT/GET/DELETE /api/metrics/sessions` stores session counts and timings; free-text fields are dropped before saving.
+  - `POST /api/transcribe` forwards audio to Wispr; `GET /api/health` and `/api/config` report status.
 - **`src/nlu/`**: a rule-based parser for code-mixed speech. It reads number words in all six languages (do / dui / rendu / three, …), adult and child counts, class, date and time, and commands (cancel, pause, start again, switch language, help questions).
 - **`src/nlu/stationMatcher.ts`**: fuzzy and phonetic matching of names, common spellings, local scripts (पटना, পাটনা, ପାଟନା, பாட்னா) and station codes (PNBE, or spelled "p n b e") against one station record.
   - If two stations are equally likely (Patna → Junction or Patliputra, Kolkata → Howrah or Sealdah), the kiosk asks the passenger to choose.
@@ -87,6 +102,11 @@ npm test         # parser, station matcher and full conversation tests
 | Hands-free mic hears nothing | Stops listening after 2 silent tries and shows "tap the mic to speak", so it never loops. |
 | Passenger goes quiet | Prompts once after 8 seconds, then clears the session 30 seconds later. |
 | Pause, cancel, start again | "ruko" (wait), "cancel", "band karo" (stop), "phir se" (start again). |
+| Typo or misheard station name | "patna juction" still picks Patna Junction when the kiosk asks "Patna Junction or Patliputra?" |
+| No internet | A banner explains that voice may not work, and typing opens straight away. |
+| API down or slow | Tickets are issued offline after a few seconds, and metrics stay in the tab. Nothing blocks the passenger. |
+| Wispr fails | After two failures in a row the kiosk switches to browser speech for the rest of the visit. |
+| Interface crash | A "starting over" screen in Hindi and English, then a clean reload. |
 
 ## Data
 
@@ -104,4 +124,7 @@ These are optional. See `.env.example`. All values have defaults, and the app st
 
 ## Tech
 
-React 18, TypeScript, Vite, Tailwind CSS and Vitest, served by nginx in Docker on port 3000.
+- **Web app:** React 18, TypeScript, Vite and Tailwind CSS, served by nginx on port 3000.
+- **API:** Node 24 with built-in SQLite and `node:http`, no runtime dependencies.
+- **Tests:** Vitest, covering the parser, station matcher, the whole conversation, audio encoding and the API.
+- **CI:** GitHub Actions runs the tests, the type check and build, and a Docker Compose run that issues and verifies a ticket.

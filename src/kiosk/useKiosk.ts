@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { config } from "../config";
 import { metrics, type OrderSummary } from "../metrics/metricsStore";
+import { bestTranscript } from "../nlu/alternatives";
 import { earcon } from "../speech/earcons";
 import { speech, type RecognitionError } from "../speech/speechService";
 import type { Lang } from "../types";
@@ -95,8 +96,10 @@ export function useKiosk() {
       onInterim: setInterim,
       onResult: (r) => {
         missesRef.current = 0;
-        setInterim(r.text);
-        void dispatch({ type: "utterance", text: r.text, confidence: r.confidence });
+        // Use a lower-ranked guess when it's clearly more useful ("patliputra" over "pat lee putra").
+        const text = bestTranscript(r.text, r.alternatives);
+        setInterim(text);
+        void dispatch({ type: "utterance", text, confidence: r.confidence });
       },
       onError: (err) => {
         if (err === "no-speech") {

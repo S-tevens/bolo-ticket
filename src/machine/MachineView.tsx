@@ -14,7 +14,7 @@ interface Props {
   onOpenScreen: () => void;
   onMic: () => void;
   ticket?: string | null;
-  /** The passenger has been idle on the platform: invite them to tap the screen. */
+  /** Invite the passenger to tap the screen (shown until they do). */
   hint?: boolean;
 }
 
@@ -200,7 +200,7 @@ function MiniWelcome() {
   );
 }
 
-/** Shown after the platform has been idle for a while: a bouncing hand and a callout over the screen. */
+/** Shown a few seconds after the platform appears: a bouncing hand and a callout over the screen. */
 function TapHint() {
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-[clamp(4px,1.2vw,8px)]">

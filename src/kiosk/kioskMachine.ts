@@ -125,7 +125,35 @@ export function pickChoice(text: string, choices: Station[]): Station | undefine
       if (score >= 0.75 && (!best || score > best.score)) best = { station, score };
     }
   });
-  return best?.station;
+  return best?.station ?? pickByFullName(tokens, choices);
+}
+
+/** Minimum similarity, and lead over the runner-up, for a typo-tolerant whole-name pick. */
+const FULL_NAME_MIN = 0.8;
+const FULL_NAME_LEAD = 0.08;
+
+/**
+ * Fallback when no single word tells the options apart, e.g. "Patna Junction" vs "Patliputra Junction":
+ * both share "patna" and "junction", so compare the whole phrase instead. Tolerates typos and mishearings
+ * ("patna juction"), and only picks when one option clearly wins.
+ */
+function pickByFullName(tokens: string[], choices: Station[]): Station | undefined {
+  const scored = choices.map((station) => {
+    let score = 0;
+    for (const name of [station.name, ...station.aliases]) {
+      const words = normalize(name).split(" ").map(phonetic);
+      if (words.length < 2 || words.length > tokens.length) continue;
+      const target = words.join(" ");
+      for (let i = 0; i + words.length <= tokens.length; i++) {
+        score = Math.max(score, similarity(tokens.slice(i, i + words.length).join(" "), target));
+      }
+    }
+    return { station, score };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const [top, next] = scored;
+  if (top && top.score >= FULL_NAME_MIN && top.score - (next?.score ?? 0) >= FULL_NAME_LEAD) return top.station;
+  return undefined;
 }
 
 /** Apply counts from an utterance to the order. Returns true if anything changed. */
@@ -330,6 +358,8 @@ export function step(prev: KioskState, e: KioskEvent): StepResult {
         return { state: r, say: [], metrics: s.screen === "ticket" ? [] : ["timeout"], listen: false };
       }
       o.line("silence");
+      // Keep the open question on screen: "I'm listening, speak. Patna Junction or Patliputra?"
+      if (s.screen === "order") askNext(o);
       s.silencePrompted = true;
       return o.done();
     }

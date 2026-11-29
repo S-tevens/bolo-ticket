@@ -122,3 +122,37 @@ describe("hands-free listening and repeat", () => {
     expect(r2.metrics).not.toContain("cancelled");
   });
 });
+
+describe("picking between two similar stations", () => {
+  const askPatna = () => run([{ type: "start" }, say("do bade patna aaj general")]).state;
+
+  it.each([
+    ["patna juction", "PNBE"], // typo, or a misheard word
+    ["patna jnction", "PNBE"],
+    ["Patna Jn", "PNBE"],
+    ["patliputr jn", "PPTA"],
+    ["Patliputra Junction", "PPTA"],
+  ])("'%s' picks %s", (text, code) => {
+    const s = askPatna();
+    expect(s.pending).toBe("which");
+    const r = run([say(text)], s);
+    expect(r.state.order.dest?.code).toBe(code);
+    expect(r.state.pending).not.toBe("which");
+  });
+
+  it("still asks when the answer fits both ('junction')", () => {
+    const r = run([say("junction")], askPatna());
+    expect(r.state.order.dest).toBeUndefined();
+    expect(r.state.pending).toBe("which");
+  });
+});
+
+describe("silence reminder", () => {
+  it("repeats the open question instead of replacing it", () => {
+    const s = run([{ type: "start" }, say("do bade patna aaj general")]).state;
+    const r = step(s, { type: "silence" });
+    expect(r.state.pending).toBe("which");
+    expect(r.state.kioskLine).toContain(s.kioskLine);
+    expect(r.state.silencePrompted).toBe(true);
+  });
+});

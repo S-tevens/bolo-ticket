@@ -106,6 +106,10 @@ html.large-text { font-size: 118%; }
 }
 @keyframes led { 0%, 100% { opacity: 1; box-shadow: 0 0 8px 2px rgba(52, 211, 153, 0.9); } 50% { opacity: 0.45; box-shadow: none; } }
 .led-pulse { animation: led 1.8s ease-in-out infinite; }
+/* Soft floor shadow without a blur filter (filters inside a zooming layer are expensive). */
+.floor-shadow { background: radial-gradient(closest-side, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0)); }
+/* Pause the small decorative loops while the camera zooms, so the GPU only has the zoom to draw. */
+.scene-animating * { animation-play-state: paused !important; }
 .mic-glow { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 0 22px 6px rgba(245, 158, 11, 0.45); }
 .screen-glare {
   background: linear-gradient(125deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 38%);

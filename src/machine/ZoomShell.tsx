@@ -87,7 +87,13 @@ export default function ZoomShell() {
           className={`station-bg fixed inset-0 ${animating ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"}`}
           style={{ scrollbarGutter: "stable" }}
         >
-          <div ref={contentRef} className="relative h-full min-h-[540px] flex flex-col will-change-transform" style={style}>
+          {/* will-change only while zooming: if it stays on, Chrome keeps the layer rasterised at the zoomed-in
+              size after zooming out, runs out of GPU tiles and the machine flickers. */}
+          <div
+            ref={contentRef}
+            className={`relative h-full min-h-[540px] flex flex-col ${animating ? "will-change-transform scene-animating" : ""}`}
+            style={style}
+          >
             {/* Station roof with lights, and pillars on wide screens */}
             <div className="canopy relative h-12 sm:h-14 shrink-0 flex items-end justify-around px-[6%] pb-2" aria-hidden>
               {Array.from({ length: 6 }).map((_, i) => (

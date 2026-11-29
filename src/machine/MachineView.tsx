@@ -126,7 +126,7 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
       </div>
       {/* Plinth and floor shadow */}
       <div className="mx-[6%] h-[clamp(10px,3vw,18px)] rounded-b-lg bg-gradient-to-b from-slate-500 to-slate-600" />
-      <div className="pointer-events-none absolute left-[2%] right-[2%] -bottom-3 h-6 rounded-[50%] bg-slate-900/30 blur-md" aria-hidden />
+      <div className="floor-shadow pointer-events-none absolute left-[2%] right-[2%] -bottom-3 h-6" aria-hidden />
     </div>
   );
 });

@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import KioskPage from "../kiosk/KioskPage";
 import { MachineView } from "./MachineView";
 import { FitBox } from "./FitBox";
+import { useIdle } from "./useIdle";
 import { StationBoard } from "./StationBoard";
 
 type Phase = "machine" | "zooming-in" | "kiosk" | "zooming-out";
 
 const DURATION = 700;
+const IDLE_HINT_MS = 10_000;
 const EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -78,6 +80,8 @@ export default function ZoomShell() {
   }, [phase, zoomedStyle]);
 
   const showMachine = phase !== "kiosk";
+  // After 10 s with no activity on the platform, point the passenger at the screen.
+  const idle = useIdle(IDLE_HINT_MS, phase === "machine");
   const animating = phase === "zooming-in" || phase === "zooming-out";
 
   return (
@@ -115,7 +119,7 @@ export default function ZoomShell() {
                     <StationBoard compact />
                   </div>
 
-                  <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} />
+                  <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={idle} />
                 </div>
               </FitBox>
 

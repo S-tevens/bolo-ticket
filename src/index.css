@@ -563,3 +563,21 @@ button { touch-action: manipulation; }
 @media (max-width:900px) { .home-machine-fit { height:480px; } }
 @media (max-width:640px) { .home-machine-fit { height:390px; } }
 .station-scene>div.home-machine-fit { display:flex; }
+
+/* Supplied ticket artwork; embedded sample values stay separate from live booking details. */
+.virtual-ticket { background:#fff; border:1px solid #d6dee8; border-radius:14px; overflow:hidden; }
+.virtual-ticket-artwork { padding:20px 10px; background:radial-gradient(ellipse at top, #53615c, #303b37); }
+.virtual-ticket-artwork img { display:block; width:100%; height:auto; filter:drop-shadow(0 8px 8px #0005); }
+.virtual-ticket-caption { padding:10px 16px; background:#fff5e3; color:#835327; font-size:.8125rem; line-height:1.5; text-align:center; border-bottom:1px solid #ecdfc6; }
+.virtual-booking-details { padding:20px; }
+.virtual-booking-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+.virtual-booking-heading h2 { font-size:1.125rem; font-weight:750; }
+.virtual-booking-heading>span { font-family:ui-monospace,monospace; color:#596783; font-size:.8125rem; }
+.virtual-booking-details dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 16px; }
+.virtual-booking-details dt { font-size:.8125rem; color:#596783; }
+.virtual-booking-details dd { font-size:1.125rem; font-weight:700; margin-top:5px; overflow-wrap:anywhere; }
+.virtual-booking-details dd small { display:block; font-size:.75rem; color:#596783; font-weight:500; margin-top:3px; }
+.virtual-ticket-issued { margin-top:20px; padding-top:14px; border-top:1px solid #e3e8ef; font-size:.75rem; color:#596783; }
+.virtual-ticket-notice { margin-top:10px; font-size:.8125rem; color:#925633; font-weight:650; }
+@media(max-width:640px) { .virtual-booking-details { padding:16px; } .virtual-booking-details dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .virtual-ticket-artwork { padding:16px 4px; } }
+@media print { .virtual-ticket.print-area { position:relative; width:175mm; max-width:100%; margin:0 auto; box-shadow:none; break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact; } .virtual-ticket-artwork img { filter:none; } }

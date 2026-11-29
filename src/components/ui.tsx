@@ -16,15 +16,15 @@ export function Bi({ k, lang, className = "" }: { k: PhraseKey; lang: Lang; clas
 
 export function LanguageBar({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
   return (
-    <div className="flex flex-wrap gap-2 justify-center" role="radiogroup" aria-label="Language">
+    <div className="language-bar flex flex-wrap gap-1.5" role="radiogroup" aria-label="Language">
       {LANGS.map((l) => (
         <button
           key={l.code}
           role="radio"
           aria-checked={lang === l.code}
           onClick={() => onChange(l.code)}
-          className={`min-h-12 px-4 rounded-full text-lg font-semibold border-2 transition ${
-            lang === l.code ? "bg-saffron-500 border-saffron-500 text-rail-900" : "bg-white/10 border-white/40 text-white hover:bg-white/20"
+          className={`min-h-11 px-3 rounded-lg text-base font-semibold border transition ${
+            lang === l.code ? "bg-saffron-500 border-saffron-500 text-rail-900" : "bg-white border-transparent text-slate-600 hover:bg-slate-100"
           }`}
           title={l.english}
         >
@@ -40,45 +40,49 @@ export function MicButton({
   onPress,
   lang,
   disabled,
+  issue = false,
   compact = false,
 }: {
   mode: VoiceMode;
   onPress: () => void;
   lang: Lang;
   disabled?: boolean;
+  issue?: boolean;
   /** Smaller, side-by-side layout once a conversation is under way, so the sticky bar doesn't hide the screen. */
   compact?: boolean;
 }) {
   const listening = mode === "listening";
   const speaking = mode === "speaking";
   return (
-    <div className={`flex items-center ${compact ? "flex-row gap-4" : "flex-col gap-3"}`}>
+    <div className={`voice-control ${listening ? "voice-listening" : speaking ? "voice-speaking" : issue ? "voice-error" : "voice-ready"} flex items-center ${compact ? "flex-row gap-4" : "flex-col gap-3"}`}>
       <button
         onClick={onPress}
         disabled={disabled}
-        aria-label={listening ? "Stop listening" : "Tap and speak"}
-        className={`relative ${compact ? "w-24 h-24 shrink-0" : "w-36 h-36 sm:w-44 sm:h-44"} rounded-full grid place-items-center shadow-xl transition focus:outline-none focus-visible:ring-8 focus-visible:ring-saffron-500/50 disabled:opacity-40 ${
-          listening ? "bg-red-600 text-white" : speaking ? "bg-rail-800 text-white" : "bg-saffron-500 text-rail-900 hover:bg-saffron-600"
+        aria-label={t(disabled ? "ui.typeInstead" : listening ? "ui.stopListening" : speaking ? "ui.interrupt" : issue ? "ui.retry" : "ui.tapToSpeak", lang)}
+        aria-pressed={listening}
+        className={`relative ${compact ? "w-16 h-16 shrink-0" : "w-24 h-24 sm:w-28 sm:h-28"} rounded-full grid place-items-center shadow-md transition focus:outline-none focus-visible:ring-8 focus-visible:ring-saffron-500/50 disabled:opacity-40 ${
+          listening ? "bg-emerald-700 text-white" : speaking ? "bg-rail-800 text-white" : "bg-saffron-500 text-rail-900 hover:bg-saffron-600"
         }`}
       >
         {listening && (
           <>
-            <span className="mic-ring absolute inset-0 rounded-full bg-red-500" />
-            <span className="mic-ring delay absolute inset-0 rounded-full bg-red-500" />
+            <span className="mic-ring absolute inset-0 rounded-full bg-emerald-500" />
+            <span className="mic-ring delay absolute inset-0 rounded-full bg-emerald-500" />
           </>
         )}
         <span className="relative">
           {listening ? (
-            <StopIcon className={compact ? "w-10 h-10" : "w-14 h-14"} />
+            <StopIcon className={compact ? "w-7 h-7" : "w-10 h-10"} />
           ) : speaking ? (
             <Wave />
           ) : (
-            <MicIcon className={compact ? "w-12 h-12" : "w-16 h-16 sm:w-20 sm:h-20"} />
+            <MicIcon className={compact ? "w-8 h-8" : "w-12 h-12"} />
           )}
         </span>
       </button>
-      <div className={`${compact ? "text-xl text-left" : "text-2xl text-center"} font-bold`} aria-live="polite">
-        <Bi k={listening ? "ui.listening" : speaking ? "ui.speaking" : "ui.tapToSpeak"} lang={lang} className={compact ? "items-start" : "items-center"} />
+      <div className={`${compact ? "text-lg text-left" : "text-xl text-center"} font-bold`} aria-live="polite">
+        <span className="voice-state">{t(disabled ? "ui.typeInstead" : listening ? "ui.stopListening" : speaking ? "ui.interrupt" : issue ? "ui.micError" : "ui.ready", lang)}</span>
+        <Bi k={disabled ? "ui.typeInstead" : listening ? "ui.listening" : speaking ? "ui.speaking" : issue ? "ui.retry" : "ui.tapToSpeak"} lang={lang} className={compact ? "items-start" : "items-center"} />
       </div>
     </div>
   );
@@ -98,8 +102,10 @@ export function BigButton({
   children,
   onClick,
   tone = "primary",
+  pressed,
   className = "",
 }: {
+  pressed?: boolean;
   children: ReactNode;
   onClick: () => void;
   tone?: "primary" | "secondary" | "danger" | "ghost";
@@ -112,12 +118,12 @@ export function BigButton({
     ghost: "bg-transparent text-rail-800 underline",
   };
   return (
-    <button onClick={onClick} className={`min-h-16 px-6 rounded-2xl text-2xl font-bold flex items-center justify-center gap-3 transition ${tones[tone]} ${className}`}>
+    <button type="button" aria-pressed={pressed} onClick={onClick} className={`min-h-16 px-6 rounded-2xl text-2xl font-bold flex items-center justify-center gap-3 transition ${tones[tone]} ${className}`}>
       {children}
     </button>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`bg-white rounded-3xl shadow-md p-5 sm:p-6 pop ${className}`}>{children}</div>;
+  return <div className={`bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 pop ${className}`}>{children}</div>;
 }

@@ -1,12 +1,20 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import KioskPage from "./kiosk/KioskPage";
 import ZoomShell from "./machine/ZoomShell";
 import AdminPage from "./pages/AdminPage";
 import ComparePage from "./pages/ComparePage";
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<ZoomShell />} />
         <Route path="/kiosk" element={<KioskPage />} />

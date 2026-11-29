@@ -19,41 +19,44 @@ export function PaymentScreen({ k }: { k: Kiosk }) {
   }, [fare.total]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="payment-screen flex flex-col gap-4">
       <Card className="text-center">
+        <span className="payment-status">{t("ui.demoPayment", lang)}</span>
         <div className="text-lg text-slate-500"><Bi k="ui.fare" lang={lang} className="items-center" /></div>
         <div className="text-6xl font-extrabold text-rail-900 my-2">₹{fare.total}</div>
+        <p className="text-sm text-slate-600">{t("ui.noCharge", lang)}</p>
       </Card>
 
-      <div className="grid grid-cols-2 gap-4">
-        <BigButton onClick={() => k.choosePay("upi")} tone={payMethod === "upi" ? "primary" : "secondary"} className="min-h-24">
+      <p className="text-center font-semibold" role="status">{payMethod ? `${t("ui.selected", lang)}: ${t(payMethod === "upi" ? "ui.upi" : "ui.cash", lang)}` : t("ui.awaitingPayment", lang)}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label={t("ui.demoPayment", lang)}>
+        <BigButton onClick={() => k.choosePay("upi")} pressed={payMethod === "upi"} tone={payMethod === "upi" ? "primary" : "secondary"} className="min-h-24">
           <QrIcon /> <Bi k="ui.upi" lang={lang} />
         </BigButton>
-        <BigButton onClick={() => k.choosePay("cash")} tone={payMethod === "cash" ? "primary" : "secondary"} className="min-h-24">
+        <BigButton onClick={() => k.choosePay("cash")} pressed={payMethod === "cash"} tone={payMethod === "cash" ? "primary" : "secondary"} className="min-h-24">
           <CashIcon /> <Bi k="ui.cash" lang={lang} />
         </BigButton>
       </div>
 
       {payMethod === "upi" && (
         <Card className="flex flex-col items-center gap-2">
-          {qr && <img src={qr} alt="Sample QR code — not payable" className="w-56 h-56 opacity-90" />}
+          {!qr && <p className="text-sm text-slate-600">{t("ui.sampleQr", lang)}</p>}
+          {qr && <img src={qr} alt={t("ui.sampleQr", lang)} className="w-56 h-56 opacity-90" />}
           <span className="text-sm font-bold uppercase tracking-wide text-red-700 bg-red-50 rounded px-3 py-1">
-            Sample QR — not payable
+            {t("ui.sampleQr", lang)}
           </span>
         </Card>
       )}
       {payMethod === "cash" && (
         <Card className="text-center text-xl">
-          {t("payPrompt", lang)}
-          <div className="text-sm text-slate-500 mt-1">Demo: hand cash to the station helper.</div>
+          <div className="text-sm text-slate-500 mt-1">{t("ui.cashDemo", lang)}</div>
         </Card>
       )}
 
       {payMethod && (
         <div className="rounded-2xl border-2 border-dashed border-slate-400 p-4 bg-slate-50 no-print">
-          <div className="text-sm font-bold uppercase tracking-wide text-slate-500 mb-2">Demo operator</div>
+          <div className="text-sm font-bold uppercase tracking-wide text-slate-500 mb-2">{t("ui.demoPayment", lang)}</div>
           <BigButton onClick={k.paid} className="w-full bg-emerald-700 hover:bg-emerald-800">
-            <CheckIcon /> Mark payment received
+            <CheckIcon /> {t("ui.simulatePaid", lang)}
           </BigButton>
         </div>
       )}

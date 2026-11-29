@@ -7,7 +7,7 @@ import type { Lang } from "../types";
 export function ConversationLog({ turns, lang }: { turns: Turn[]; lang: Lang }) {
   if (turns.length < 2) return null;
   return (
-    <details open className="no-print rounded-2xl border border-slate-200 bg-white/70 px-4 py-3 group">
+    <details className="no-print rounded-2xl border border-slate-200 bg-white/70 px-4 py-3 group">
       <summary className="cursor-pointer select-none text-sm font-semibold text-slate-600">
         💬 {t("ui.conversation", lang)}
         {lang !== "en" && <span className="font-normal opacity-70"> · Conversation</span>}

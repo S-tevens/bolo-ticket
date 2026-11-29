@@ -153,7 +153,8 @@ export function useKiosk() {
   // Silence handling: prompt once after silenceMs, then clear the session after resetMs more.
   useEffect(() => {
     if (mode !== "idle" || state.screen === "welcome" || state.screen === "payment") return;
-    const wait = state.paused ? 120000 : state.screen === "ticket" || state.silencePrompted ? config.resetMs : config.silenceMs;
+    // Give passengers time to inspect or print their issued ticket before clearing it.
+    const wait = state.paused || state.screen === "ticket" ? 120000 : state.silencePrompted ? config.resetMs : config.silenceMs;
     const id = window.setTimeout(() => void dispatch({ type: "silence" }), wait);
     return () => window.clearTimeout(id);
   }, [state, mode, dispatch]);

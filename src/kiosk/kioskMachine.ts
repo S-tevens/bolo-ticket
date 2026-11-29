@@ -25,6 +25,8 @@ export interface KioskState {
   silencePrompted: boolean;
   payMethod: PayMethod | null;
   ticketNo: string | null;
+  /** Signature from the API for the ticket QR code; null when the ticket was issued offline. */
+  ticketSig: string | null;
   heard: string;
   kioskLine: string;
   helpAnswer: string | null;
@@ -39,7 +41,8 @@ export type KioskEvent =
   | { type: "confirmYes" }
   | { type: "confirmNo" }
   | { type: "choosePay"; method: PayMethod }
-  | { type: "paid" }
+  /** Payment done. `ticket` comes from the API; without it (offline) a local demo number is used. */
+  | { type: "paid"; ticket?: { id: string; sig: string } }
   | { type: "setLang"; lang: Lang }
   | { type: "noSpeech" }
   | { type: "silence" }
@@ -75,6 +78,7 @@ export function initialState(lang: Lang = "hi"): KioskState {
     silencePrompted: false,
     payMethod: null,
     ticketNo: null,
+    ticketSig: null,
     heard: "",
     kioskLine: t("welcome", lang),
     helpAnswer: null,
@@ -424,7 +428,8 @@ export function step(prev: KioskState, e: KioskEvent): StepResult {
 
     case "paid": {
       s.screen = "ticket";
-      s.ticketNo = newTicketNumber();
+      s.ticketNo = e.ticket?.id ?? newTicketNumber();
+      s.ticketSig = e.ticket?.sig ?? null;
       o.metrics.push("ticket");
       o.line("paid");
       const train = trainsFor(s.order.dest?.code, s.order.timePref, s.order.day)[0];

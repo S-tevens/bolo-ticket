@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { fareFor, formatDate } from "../domain";
 import { localName, t } from "../i18n/prompts";
 import { TrainIcon } from "./icons";
@@ -8,7 +9,15 @@ import type { KioskState } from "../kiosk/kioskMachine";
 /** A paper-style souvenir of the completed demo booking, never a travel authority. */
 export function TicketCard({ state }: { state: KioskState }) {
   const [issuedAt] = useState(() => new Date());
-  const { order, lang, ticketNo, payMethod } = state;
+  const { order, lang, ticketNo, payMethod, ticketSig } = state;
+  const verifyUrl = ticketNo && ticketSig ? `${window.location.origin}/verify/${ticketNo}?s=${ticketSig}` : null;
+  const [qr, setQr] = useState("");
+  useEffect(() => {
+    if (!verifyUrl) return setQr("");
+    QRCode.toDataURL(verifyUrl, { margin: 1, width: 160, color: { dark: "#3e3a4d", light: "#f6f4ec" } })
+      .then(setQr)
+      .catch(() => setQr(""));
+  }, [verifyUrl]);
   if (!order.dest) return null;
   const fare = fareFor(order);
   const dateOptions: Intl.DateTimeFormatOptions = { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric" };
@@ -44,7 +53,16 @@ export function TicketCard({ state }: { state: KioskState }) {
               <div><dt>{t("ui.fare", lang)}</dt><dd>₹{fare.total.toLocaleString("en-IN")}</dd></div>
             </dl>
             <p className="paper-seat-note">{t("noSeat", lang)}</p>
-            <div className="paper-ticket-bottom"><div><span>{t("ui.issued", lang)}: {issuedDate} {issuedTime} IST</span><span>PAY MODE: DEMO {payMethod === "upi" ? "UPI" : payMethod === "cash" ? "CASH" : "PAYMENT"}</span></div><span className="paper-demo-stamp">DEMO<br />COPY</span></div>
+            <div className="paper-ticket-bottom"><div><span>{t("ui.issued", lang)}: {issuedDate} {issuedTime} IST</span><span>PAY MODE: DEMO {payMethod === "upi" ? "UPI" : payMethod === "cash" ? "CASH" : "PAYMENT"}</span></div><span className="paper-demo-stamp">DEMO<br />COPY</span>
+              {qr && verifyUrl ? (
+                <a href={verifyUrl} className="ticket-qr" title="Scan to check this ticket" aria-label={`Check ticket ${ticketNo}`}>
+                  <img src={qr} alt={`QR code to check ticket ${ticketNo}`} width={80} height={80} />
+                  <span>SCAN TO VERIFY</span>
+                </a>
+              ) : (
+                !ticketSig && <span className="ticket-offline">OFFLINE ISSUE<br />NOT VERIFIABLE</span>
+              )}
+            </div>
           </div>
           <div className="paper-ticket-warning">{t("ui.demoNotice", lang)}<span>DEMO · NOT VALID FOR TRAVEL</span></div>
         </div>

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { config } from "../config";
 import { metrics, type OrderSummary } from "../metrics/metricsStore";
+import { api } from "../api";
 import { bestTranscript } from "../nlu/alternatives";
 import { earcon } from "../speech/earcons";
 import { speech, type RecognitionError } from "../speech/speechService";
@@ -153,6 +154,31 @@ export function useKiosk() {
     [dispatch],
   );
 
+  // Payment done: ask the API to issue the ticket (server fare, booking ID, signed QR). If the API can't be
+  // reached within a few seconds, issue an offline demo ticket so the passenger is never stuck.
+  const [issuing, setIssuing] = useState(false);
+  const issuingRef = useRef(false);
+  const issueAndShowTicket = useCallback(async () => {
+    const { order, payMethod, lang, screen } = ref.current;
+    if (issuingRef.current || screen !== "payment" || !order.dest) return;
+    issuingRef.current = true;
+    setIssuing(true);
+    beginSession();
+    speech.stopListening();
+    const issued = await api.issueTicket({
+      dest: order.dest.code,
+      adults: order.adults ?? 0,
+      children: order.children ?? 0,
+      day: order.day,
+      payMethod: payMethod ?? "upi",
+      lang,
+    });
+    issuingRef.current = false;
+    setIssuing(false);
+    if (ref.current.screen !== "payment") return; // cancelled while waiting
+    void dispatch({ type: "paid", ticket: issued ? { id: issued.id, sig: issued.sig } : undefined });
+  }, [dispatch]);
+
   // Silence handling: prompt once after silenceMs, then clear the session after resetMs more.
   useEffect(() => {
     if (mode !== "idle" || state.screen === "welcome" || state.screen === "payment") return;
@@ -192,7 +218,9 @@ export function useKiosk() {
     confirmYes: () => tapEvent({ type: "confirmYes" }),
     confirmNo: () => tapEvent({ type: "confirmNo" }),
     choosePay: (method: PayMethod) => tapEvent({ type: "choosePay", method }),
-    paid: () => tapEvent({ type: "paid" }),
+    paid: issueAndShowTicket,
+    /** True while the API is issuing the ticket (the "payment received" button waits). */
+    issuing,
     cancel: () => tapEvent({ type: "cancel" }),
     newTicket: () => {
       speech.stopSpeaking();

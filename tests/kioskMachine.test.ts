@@ -156,3 +156,22 @@ describe("silence reminder", () => {
     expect(r.state.silencePrompted).toBe(true);
   });
 });
+
+describe("ticket issue", () => {
+  const atPayment = () => run([{ type: "start" }, say("do bade Patliputra"), say("haan")]).state;
+
+  it("uses the API's booking ID and signature when given", () => {
+    const s = atPayment();
+    expect(s.screen).toBe("payment");
+    const r = step(s, { type: "paid", ticket: { id: "BT-ABCDEFGH", sig: "sig123" } });
+    expect(r.state.screen).toBe("ticket");
+    expect(r.state.ticketNo).toBe("BT-ABCDEFGH");
+    expect(r.state.ticketSig).toBe("sig123");
+  });
+
+  it("falls back to an offline demo number without the API", () => {
+    const r = step(atPayment(), { type: "paid" });
+    expect(r.state.ticketNo).toMatch(/^DEMO-/);
+    expect(r.state.ticketSig).toBeNull();
+  });
+});

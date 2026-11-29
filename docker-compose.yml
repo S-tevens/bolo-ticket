@@ -4,4 +4,25 @@ services:
     container_name: bolo-ticket
     ports:
       - "3000:3000"
+    depends_on:
+      - api
     restart: unless-stopped
+
+  # Tickets, QR verification, metrics and optional Wispr speech. Not published on its own port:
+  # the web container forwards /api to it.
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: bolo-ticket-api
+    environment:
+      # Optional. Without a key the kiosk uses the browser's speech recognition.
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      # Optional. Without it a signing secret is generated once and kept in the database.
+      TICKET_SECRET: ${TICKET_SECRET:-}
+    volumes:
+      - bolo-data:/data
+    restart: unless-stopped
+
+volumes:
+  bolo-data:

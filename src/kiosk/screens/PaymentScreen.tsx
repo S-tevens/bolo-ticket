@@ -55,8 +55,8 @@ export function PaymentScreen({ k }: { k: Kiosk }) {
       {payMethod && (
         <div className="rounded-2xl border-2 border-dashed border-slate-400 p-4 bg-slate-50 no-print">
           <div className="text-sm font-bold uppercase tracking-wide text-slate-500 mb-2">{t("ui.demoPayment", lang)}</div>
-          <BigButton onClick={k.paid} className="w-full bg-emerald-700 hover:bg-emerald-800">
-            <CheckIcon /> {t("ui.simulatePaid", lang)}
+          <BigButton onClick={k.paid} disabled={k.issuing} className="w-full bg-emerald-700 hover:bg-emerald-800">
+            <CheckIcon /> {k.issuing ? "…" : t("ui.simulatePaid", lang)}
           </BigButton>
         </div>
       )}

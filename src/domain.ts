@@ -1,19 +1,13 @@
+import { computeFare, type Fare } from "./shared/fare";
 import fares from "./data/fares.json";
 import trainData from "./data/trains.json";
 import { LANGS, type Lang, type Order, type TimePref, type Train, type TravelDay } from "./types";
 
 export const TRAINS: Train[] = trainData.trains;
 
-const roundTo5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
-
-/** Demo fare from the fictional per-km formula in fares.json. Children pay half. */
-export function fareFor(order: Order): { perAdult: number; perChild: number; total: number } {
-  const km = order.dest?.km ?? 0;
-  const c = fares.classes[order.cls];
-  const perAdult = roundTo5(c.base + c.perKm * km);
-  const perChild = roundTo5(perAdult * fares.childFactor);
-  const total = perAdult * (order.adults ?? 0) + perChild * (order.children ?? 0);
-  return { perAdult, perChild, total };
+/** Demo fare from the fictional per-km formula in fares.json. Children pay half. Same rules as the server. */
+export function fareFor(order: Order): Fare {
+  return computeFare(fares, order.cls, order.dest?.km ?? 0, order.adults ?? 0, order.children ?? 0);
 }
 
 const hour = (hhmm: string) => Number(hhmm.split(":")[0]);

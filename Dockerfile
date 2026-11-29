@@ -1,5 +1,5 @@
 # ---- build stage: install deps, run tests, build the static app ----
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci

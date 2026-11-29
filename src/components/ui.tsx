@@ -103,9 +103,11 @@ export function BigButton({
   onClick,
   tone = "primary",
   pressed,
+  disabled,
   className = "",
 }: {
   pressed?: boolean;
+  disabled?: boolean;
   children: ReactNode;
   onClick: () => void;
   tone?: "primary" | "secondary" | "danger" | "ghost";
@@ -118,7 +120,7 @@ export function BigButton({
     ghost: "bg-transparent text-rail-800 underline",
   };
   return (
-    <button type="button" aria-pressed={pressed} onClick={onClick} className={`min-h-16 px-6 rounded-2xl text-2xl font-bold flex items-center justify-center gap-3 transition ${tones[tone]} ${className}`}>
+    <button type="button" aria-pressed={pressed} disabled={disabled} aria-busy={disabled || undefined} onClick={onClick} className={`min-h-16 disabled:opacity-60 disabled:cursor-wait px-6 rounded-2xl text-2xl font-bold flex items-center justify-center gap-3 transition ${tones[tone]} ${className}`}>
       {children}
     </button>
   );

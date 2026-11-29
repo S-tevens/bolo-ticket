@@ -423,6 +423,9 @@ button { touch-action: manipulation; }
 .paper-seat-note { font-size:.6875rem; line-height:1.6; padding:10px 0; }
 .paper-ticket-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .paper-ticket-bottom>div { display:flex; flex-direction:column; gap:5px; font-size:.625rem; line-height:1.5; }
+.ticket-qr { display:flex; flex-direction:column; align-items:center; gap:2px; flex-shrink:0; font-size:.5rem; font-weight:700; letter-spacing:.5px; color:#7c6263; text-decoration:none; }
+.ticket-qr img { width:80px; height:80px; image-rendering:pixelated; }
+.ticket-offline { flex-shrink:0; font-size:.5625rem; font-weight:700; color:#7c6263; text-align:right; line-height:1.4; }
 .paper-demo-stamp { flex-shrink:0; padding:5px 7px; color:#a15c42; border:2px solid #b97b5a99; border-radius:3px; transform:rotate(-8deg); font-size:.8125rem; font-weight:750; line-height:1.2; text-align:center; }
 .paper-ticket-warning { padding:7px 10px; text-align:center; font-size:.6875rem; line-height:1.5; color:#854c36; background:#ede3d4; border-top:1px solid #b87c646b; font-family:system-ui,sans-serif; font-weight:750; }
 .paper-ticket-warning>span { display:block; letter-spacing:1px; font-family:"Courier New",monospace; font-size:.625rem; }

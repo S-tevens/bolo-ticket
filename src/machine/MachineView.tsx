@@ -14,13 +14,15 @@ interface Props {
   onOpenScreen: () => void;
   onMic: () => void;
   ticket?: string | null;
+  /** The passenger has been idle on the platform: invite them to tap the screen. */
+  hint?: boolean;
 }
 
 /**
  * A station ticket vending machine, drawn in CSS. Its screen is a button: tapping it zooms into the kiosk.
  * Original Bolo Ticket branding — no railway logos or marks.
  */
-export const MachineView = forwardRef<HTMLButtonElement, Props>(function MachineView({ onOpenScreen, onMic, ticket }, screenRef) {
+export const MachineView = forwardRef<HTMLButtonElement, Props>(function MachineView({ onOpenScreen, onMic, ticket, hint = false }, screenRef) {
   return (
     <div className="relative w-[min(92vw,520px)] mx-auto select-none">
       {/* Top lip with a light strip */}
@@ -49,17 +51,18 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
 
         {/* Screen + instructions */}
         <div className="grid grid-cols-[1fr_32%] gap-[clamp(6px,2vw,12px)] items-stretch">
-          <div className="screen-bezel rounded-2xl p-[clamp(6px,1.8vw,10px)] pb-[clamp(4px,1.2vw,7px)]">
+          <div className="screen-bezel relative rounded-2xl p-[clamp(6px,1.8vw,10px)] pb-[clamp(4px,1.2vw,7px)]">
             <button
               ref={screenRef}
               onClick={onOpenScreen}
               aria-label="Tap the screen to start Bolo Ticket"
-              className="mini-screen group relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-saffron-500"
+              className={`mini-screen ${hint ? "screen-call" : ""} group relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-saffron-500`}
               style={{ containerType: "inline-size" }}
             >
               <MiniWelcome />
               <span className="screen-glare pointer-events-none absolute inset-0" />
             </button>
+            {hint && <TapHint />}
             <div className="flex items-center justify-center gap-1.5 pt-[clamp(3px,1vw,6px)] text-[clamp(6px,1.6vw,8px)] font-semibold tracking-[0.2em] text-slate-400" aria-hidden>
               <span className="led-pulse w-1.5 h-1.5 rounded-full bg-emerald-400" /> TOUCH · स्पर्श
             </div>
@@ -126,7 +129,7 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
       </div>
       {/* Plinth and floor shadow */}
       <div className="mx-[6%] h-[clamp(10px,3vw,18px)] rounded-b-lg bg-gradient-to-b from-slate-500 to-slate-600" />
-      <div className="pointer-events-none absolute left-[2%] right-[2%] -bottom-3 h-6 rounded-[50%] bg-slate-900/30 blur-md" aria-hidden />
+      <div className="floor-shadow pointer-events-none absolute left-[2%] right-[2%] -bottom-3 h-6" aria-hidden />
     </div>
   );
 });
@@ -193,6 +196,24 @@ function MiniWelcome() {
           👆 स्क्रीन छुएँ · Tap the screen to start
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Shown after the platform has been idle for a while: a bouncing hand and a callout over the screen. */
+function TapHint() {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-[clamp(4px,1.2vw,8px)]">
+      <span role="status" className="sr-only">
+        Tap the screen to start
+      </span>
+      <div className="tap-callout pop rounded-xl bg-saffron-500 text-rail-900 text-center leading-tight shadow-[0_8px_24px_rgba(11,31,75,0.45)] px-[clamp(8px,2.4vw,14px)] py-[clamp(4px,1.2vw,8px)] border-2 border-white">
+        <div className="text-[clamp(11px,3.2vw,17px)] font-extrabold">स्क्रीन छुएँ</div>
+        <div className="text-[clamp(9px,2.4vw,13px)] font-bold">Tap the screen to start</div>
+      </div>
+      <span className="tap-hand text-[clamp(26px,8vw,44px)] drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]" aria-hidden>
+        👆
+      </span>
     </div>
   );
 }

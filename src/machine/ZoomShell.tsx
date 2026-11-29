@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import { MicIcon } from "../components/icons";
 import KioskPage from "../kiosk/KioskPage";
 import { MachineView } from "./MachineView";
+import { FitBox } from "./FitBox";
+import { useIdle } from "./useIdle";
 
 type Phase = "machine" | "zooming-in" | "kiosk" | "zooming-out";
 
 const DURATION = 700;
+const IDLE_HINT_MS = 10_000;
 const EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -77,6 +80,7 @@ export default function ZoomShell() {
   }, [phase, zoomedStyle]);
 
   const showMachine = phase !== "kiosk";
+  const idle = useIdle(IDLE_HINT_MS, phase === "machine");
   const animating = phase === "zooming-in" || phase === "zooming-out";
 
   return (
@@ -86,7 +90,7 @@ export default function ZoomShell() {
           className={`station-bg fixed inset-0 ${animating ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"}`}
           style={{ scrollbarGutter: "stable" }}
         >
-          <div ref={contentRef} className="relative min-h-full flex flex-col will-change-transform" style={style}>
+          <div ref={contentRef} className={`relative min-h-full flex flex-col ${animating ? "will-change-transform scene-animating" : ""}`} style={style}>
             {/* Station roof with lights, and pillars on wide screens */}
             <div className="canopy relative h-14 sm:h-16 shrink-0 flex items-end justify-around px-[6%] pb-2" aria-hidden>
               {Array.from({ length: 6 }).map((_, i) => (
@@ -124,13 +128,13 @@ export default function ZoomShell() {
               </div>
 
               <div className="station-scene flex items-end justify-center">
-                <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} />
+                <FitBox id="home-machine" className="home-machine-fit"><MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={idle} /></FitBox>
               </div>
             </div>
 
             {/* Platform floor, then the safety line, tactile strip, edge and track */}
             <div className="platform-floor shrink-0 flex flex-col">
-              <p className={`text-center text-slate-700 text-lg px-4 pt-5 pb-6 transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
+              <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
                 Tap the <b>screen</b> or the <b>mic</b> to start · स्क्रीन या माइक छुएँ
                 <span className="block text-sm text-slate-600 mt-1">
                   <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
@@ -138,9 +142,9 @@ export default function ZoomShell() {
                 </span>
               </p>
               <div className="h-1.5 bg-yellow-400" aria-hidden />
-              <div className="tactile h-6 mt-6" aria-hidden />
-              <div className="h-3 bg-gradient-to-b from-slate-100 to-slate-400" aria-hidden />
-              <div className="track h-12" aria-hidden />
+              <div className="tactile h-3 mt-2" aria-hidden />
+              <div className="h-2 bg-gradient-to-b from-slate-100 to-slate-400" aria-hidden />
+              <div className="track h-6" aria-hidden />
             </div>
           </div>
         </div>

@@ -106,6 +106,22 @@ html.large-text { font-size: 118%; }
 }
 @keyframes led { 0%, 100% { opacity: 1; box-shadow: 0 0 8px 2px rgba(52, 211, 153, 0.9); } 50% { opacity: 0.45; box-shadow: none; } }
 .led-pulse { animation: led 1.8s ease-in-out infinite; }
+/* Soft floor shadow without a blur filter (filters inside a zooming layer are expensive). */
+.floor-shadow { background: radial-gradient(closest-side, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0)); }
+/* Pause the small decorative loops while the camera zooms, so the GPU only has the zoom to draw. */
+.scene-animating * { animation-play-state: paused !important; }
+/* Idle hint: the screen calls for attention, a hand taps it. */
+@keyframes screenCall {
+  0%, 100% { box-shadow: 0 0 0 3px #f59e0b, 0 0 18px 4px rgba(245, 158, 11, 0.5); }
+  50% { box-shadow: 0 0 0 7px #f59e0b, 0 0 42px 14px rgba(245, 158, 11, 0.7); }
+}
+.screen-call { animation: screenCall 1.3s ease-in-out infinite; }
+@keyframes tapHand {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-10%) scale(1.04); }
+  60% { transform: translateY(8%) scale(0.94); }
+}
+.tap-hand { display: inline-block; animation: tapHand 1.3s ease-in-out infinite; }
 .mic-glow { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 0 22px 6px rgba(245, 158, 11, 0.45); }
 .screen-glare {
   background: linear-gradient(125deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 38%);
@@ -126,7 +142,8 @@ html.large-text { font-size: 118%; }
 .ticket-out { animation: ticketOut 1.2s 0.4s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mic-ring, .wave span, .pop, .tap-hint, .zoom-fade-in, .ticket-out, .led-pulse { animation: none; }
+  .mic-ring, .wave span, .pop, .tap-hint, .zoom-fade-in, .ticket-out, .led-pulse, .screen-call, .tap-hand { animation: none; }
+  .screen-call { box-shadow: 0 0 0 5px #f59e0b; }
 }
 
 /* Print only the ticket. */
@@ -541,3 +558,7 @@ button { touch-action: manipulation; }
 .paper-ticket { animation:paperTicketArrive .65s ease-out both; }
 @media (prefers-reduced-motion:reduce) { .paper-ticket { animation:none; } }
 @media print { .paper-ticket { animation:none; } }
+/* Retain main's fit-to-height machine and pause decorative loops during camera moves. */
+.home-machine-fit { height:clamp(360px, calc(100svh - 240px), 680px); }
+@media (max-width:900px) { .home-machine-fit { height:480px; } }
+@media (max-width:640px) { .home-machine-fit { height:390px; } }

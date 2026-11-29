@@ -1,6 +1,7 @@
 // In-memory session metrics for /admin and /compare.
 // Deliberately stores no audio and no transcripts — only counts, timings and the final ticket details.
 import { useSyncExternalStore } from "react";
+import { api } from "../api";
 import type { MetricEvent } from "../kiosk/kioskMachine";
 import type { Lang } from "../types";
 
@@ -14,6 +15,8 @@ export interface OrderSummary {
 
 export interface SessionMetrics {
   id: number;
+  /** Globally unique, so sessions from several kiosks or tabs don't collide on the server. */
+  uid: string;
   mode: "voice" | "manual";
   startedAt: number;
   lang: Lang;
@@ -34,8 +37,27 @@ let current: SessionMetrics | null = null;
 let nextId = 1;
 const listeners = new Set<() => void>();
 
-const emit = () => {
+const newUid = () => (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+
+// Sessions changed since the last save; flushed to the API shortly after, in one batch.
+const dirty = new Set<SessionMetrics>();
+let saveTimer: number | undefined;
+function scheduleSave() {
+  if (saveTimer !== undefined || typeof window === "undefined") return;
+  saveTimer = window.setTimeout(() => {
+    saveTimer = undefined;
+    const batch = [...dirty];
+    dirty.clear();
+    for (const s of batch) void api.saveSession(s.uid, s);
+  }, 1500);
+}
+
+const emit = (changed?: SessionMetrics | null) => {
   sessions = [...sessions];
+  if (changed) {
+    dirty.add(changed);
+    scheduleSave();
+  }
   listeners.forEach((l) => l());
 };
 
@@ -43,11 +65,11 @@ export const metrics = {
   begin(lang: Lang, mode: SessionMetrics["mode"] = "voice"): SessionMetrics {
     if (current && mode === "voice") return current;
     current = {
-      id: nextId++, mode, startedAt: Date.now(), lang, langsUsed: [lang],
+      id: nextId++, uid: newUid(), mode, startedAt: Date.now(), lang, langsUsed: [lang],
       turns: 0, taps: 0, corrections: 0, failures: 0, helperUsed: false, outcome: "in-progress",
     };
     sessions.push(current);
-    emit();
+    emit(current);
     return current;
   },
 
@@ -78,31 +100,49 @@ export const metrics = {
     if (c.outcome === "ticket") current = null;
     if (!c.langsUsed.includes(lang)) c.langsUsed.push(lang);
     c.lang = lang;
-    emit();
+    emit(c);
   },
 
   setLang(lang: Lang) {
     if (!current) return;
     current.lang = lang;
     if (!current.langsUsed.includes(lang)) current.langsUsed.push(lang);
-    emit();
+    emit(current);
   },
 
   /** Manual form sessions for the voice-vs-typing comparison. */
   recordManual(startedAt: number, taps: number, order: OrderSummary): SessionMetrics {
     const s: SessionMetrics = {
-      id: nextId++, mode: "manual", startedAt, lang: "en", langsUsed: ["en"], turns: 0, taps,
+      id: nextId++, uid: newUid(), mode: "manual", startedAt, lang: "en", langsUsed: ["en"], turns: 0, taps,
       corrections: 0, failures: 0, helperUsed: false, confirmedAt: Date.now(), outcome: "confirmed", order,
     };
     sessions.push(s);
-    emit();
+    emit(s);
     return s;
   },
 
   clear() {
     sessions = [];
     current = null;
+    dirty.clear();
     emit();
+    void api.clearSessions();
+  },
+
+  /**
+   * Merge sessions saved by the API (other tabs, other kiosks, earlier visits) into the list.
+   * Returns false when the API isn't reachable, so the admin page can say it's showing this tab only.
+   */
+  async loadSaved(): Promise<boolean> {
+    const saved = await api.sessions<SessionMetrics>();
+    if (!saved) return false;
+    const local = new Map(sessions.map((s) => [s.uid, s]));
+    const merged = [...sessions];
+    for (const s of saved) if (s?.uid && !local.has(s.uid)) merged.push(s);
+    merged.sort((a, b) => a.startedAt - b.startedAt);
+    sessions = merged;
+    listeners.forEach((l) => l());
+    return true;
   },
 
   all: () => sessions,

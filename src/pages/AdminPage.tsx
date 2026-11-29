@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fmtSeconds, metrics, timeToConfirm, timeToTicket, useSessions } from "../metrics/metricsStore";
 import { LANGS } from "../types";
@@ -35,6 +36,11 @@ const langName = (code: string) => LANGS.find((l) => l.code === code)?.english ?
 /** Operator view of the impact metrics. Kept in memory only — no audio or transcripts are stored. */
 export default function AdminPage() {
   const all = useSessions();
+  // Sessions saved by the API (other tabs, other kiosks, earlier visits). null while loading.
+  const [saved, setSaved] = useState<boolean | null>(null);
+  useEffect(() => {
+    void metrics.loadSaved().then(setSaved);
+  }, []);
   const kiosk = all.filter((s) => s.mode === "voice");
   const assisted = kiosk.filter((s) => s.helperUsed);
   const voice = kiosk.filter((s) => !s.helperUsed);
@@ -69,7 +75,8 @@ export default function AdminPage() {
         </div>
       </header>
       <main className="max-w-5xl mx-auto p-4 flex flex-col gap-5">
-        <div className="evidence-notice"><strong>Observed in this browser session</strong><p>These counts describe prototype sessions, not a field study or verified railway performance. Voice-only and helper-assisted sessions are separated. No impact targets are presented as results.</p></div>
+        <div className="evidence-notice"><strong>{saved ? "Saved sessions from this kiosk system" : "Observed in this browser session"}</strong>
+          <p className="text-sm">{saved === null ? "Loading saved sessions…" : saved ? "Includes sessions saved by the API (counts and timings only)." : "The API isn't reachable, so only this tab's sessions are shown."}</p><p>These counts describe prototype sessions, not a field study or verified railway performance. Voice-only and helper-assisted sessions are separated. No impact targets are presented as results.</p></div>
         <p className="text-slate-600">
           Session metrics are kept in memory for this browser tab only. No audio and no transcripts are stored — only counts, timings and the
           final ticket details.
@@ -125,9 +132,9 @@ export default function AdminPage() {
                   </td>
                 </tr>
               )}
-              {[...all].reverse().map((s) => (
-                <tr key={s.id} className="border-t border-slate-100">
-                  <td className="px-3 py-2">{s.id}</td>
+              {[...all].reverse().map((s, i) => (
+                <tr key={s.uid ?? s.id} className="border-t border-slate-100">
+                  <td className="px-3 py-2">{all.length - i}</td>
                   <td className="px-3 py-2">{s.mode === "manual" ? "Manual form" : s.helperUsed ? "Assisted / typed" : "Voice only"}</td>
                   <td className="px-3 py-2">{s.langsUsed.map(langName).join(", ")}</td>
                   <td className="px-3 py-2">{s.turns}</td>

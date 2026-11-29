@@ -7,7 +7,7 @@
 
 | Time | On screen | What you say / do |
 |---|---|---|
-| 0:00–0:15 | The ticket machine at `/`, then tap its screen to zoom in | **Narration:** "At Chennai Central, a worker from Bihar wants to go home. He speaks Bhojpuri and some Hindi. The clerk speaks Tamil and English. The boards show station codes he can't read. Bolo Ticket lets him just say it." |
+| 0:00–0:15 | The platform at `/`: the **Scaler × Wispr** station board and the ticket machine. Tap the machine's screen to zoom in | **Narration:** "At Chennai Central, a worker from Bihar wants to go home. He speaks Bhojpuri and some Hindi. The clerk speaks Tamil and English. The boards show station codes he can't read. Bolo Ticket lets him just say it." |
 | 0:15–0:25 | Tap the mic **once** (hands-free is on: no more taps until payment) | The kiosk says "नमस्ते! बोलिए, कहाँ जाना है?" (Hello! Where do you want to go?) After the beep, say: **"Do log Patna, general, aaj raat"** (two people, Patna, general, tonight). Point at the **"Understood so far"** chips filling in. |
 | 0:25–0:40 | Two big cards | The kiosk asks "पटना जंक्शन या पाटलिपुत्र?" (Patna Junction or Patliputra?) Say **"Kya bola?"** (what did you say?) and it repeats the question. **Narration:** "Patna has two big stations, so it asks instead of guessing." Say **"Patliputra"**. |
 | 0:40–0:50 | Adult/child picker | The kiosk asks how many adults and how many children. Say **"do bade"** (two adults). |

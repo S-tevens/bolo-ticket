@@ -22,11 +22,14 @@ interface Props {
  */
 export const MachineView = forwardRef<HTMLButtonElement, Props>(function MachineView({ onOpenScreen, onMic, ticket }, screenRef) {
   return (
-    <div className="w-[min(92vw,520px)] mx-auto select-none">
+    <div className="relative w-[min(92vw,520px)] mx-auto select-none">
+      {/* Top lip with a light strip */}
+      <div className="mx-[3%] h-[clamp(8px,2vw,12px)] rounded-t-[22px] bg-gradient-to-b from-rail-800 to-rail-900" />
+      <div className="mx-[5%] h-1 rounded-b bg-saffron-500 shadow-[0_0_12px_2px_rgba(245,158,11,0.6)]" />
       {/* Cabinet */}
-      <div className="rounded-t-[28px] rounded-b-xl bg-gradient-to-b from-slate-200 via-slate-100 to-slate-300 p-[clamp(8px,2.4vw,14px)] shadow-[0_30px_60px_-20px_rgba(11,31,75,0.55)] border border-slate-300">
+      <div className="brushed-metal rounded-t-[22px] rounded-b-xl p-[clamp(8px,2.4vw,14px)] border border-slate-300 -mt-1">
         {/* Header sign */}
-        <div className="rounded-2xl bg-rail-900 text-white px-4 py-[clamp(6px,2vw,12px)] flex items-center justify-between gap-2">
+        <div className="rounded-2xl bg-rail-900 text-white px-4 py-[clamp(6px,2vw,12px)] flex items-center justify-between gap-2 border-b-[3px] border-saffron-500 shadow-[0_6px_18px_-6px_rgba(245,158,11,0.55)]">
           <div className="leading-tight">
             <div className="text-[clamp(14px,4.4vw,24px)] font-extrabold">बोलो टिकट मशीन</div>
             <div className="text-[clamp(9px,2.5vw,13px)] font-bold tracking-[0.18em] text-saffron-500">VOICE TICKET MACHINE</div>
@@ -34,7 +37,7 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
           <div className="text-right leading-tight">
             <div className="text-[clamp(8px,2.2vw,11px)] text-white/80">Chennai Central</div>
             <div className="text-[clamp(8px,2.2vw,11px)] flex items-center gap-1 justify-end">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]" /> DEMO
+              <span className="led-pulse w-2 h-2 rounded-full bg-emerald-400" /> DEMO
             </div>
           </div>
         </div>
@@ -46,7 +49,7 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
 
         {/* Screen + instructions */}
         <div className="grid grid-cols-[1fr_32%] gap-[clamp(6px,2vw,12px)] items-stretch">
-          <div className="rounded-2xl bg-slate-800 p-[clamp(6px,1.8vw,10px)] shadow-inner">
+          <div className="screen-bezel rounded-2xl p-[clamp(6px,1.8vw,10px)] pb-[clamp(4px,1.2vw,7px)]">
             <button
               ref={screenRef}
               onClick={onOpenScreen}
@@ -57,8 +60,11 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
               <MiniWelcome />
               <span className="screen-glare pointer-events-none absolute inset-0" />
             </button>
+            <div className="flex items-center justify-center gap-1.5 pt-[clamp(3px,1vw,6px)] text-[clamp(6px,1.6vw,8px)] font-semibold tracking-[0.2em] text-slate-400" aria-hidden>
+              <span className="led-pulse w-1.5 h-1.5 rounded-full bg-emerald-400" /> TOUCH · स्पर्श
+            </div>
           </div>
-          <div className="rounded-2xl bg-white border border-slate-300 p-[clamp(6px,1.8vw,10px)] flex flex-col">
+          <div className="rounded-2xl bg-white border border-slate-300 shadow-[inset_0_1px_3px_rgba(15,23,42,0.12)] p-[clamp(6px,1.8vw,10px)] flex flex-col">
             <div className="text-[clamp(8px,2.2vw,11px)] font-bold text-rail-900 border-b border-slate-200 pb-1 mb-1">
               निर्देश · Instructions
             </div>
@@ -79,8 +85,8 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
         </div>
 
         {/* Control strip */}
-        <div className="mt-[clamp(8px,2.4vw,14px)] rounded-2xl bg-gradient-to-b from-rail-800 to-rail-900 p-[clamp(8px,2.4vw,14px)] grid grid-cols-4 gap-2 items-end">
-          <Module hi="माइक" en="Speak here">
+        <div className="mt-[clamp(8px,2.4vw,14px)] rounded-2xl bg-gradient-to-b from-rail-800 to-rail-900 p-[clamp(8px,2.4vw,14px)] grid grid-cols-4 gap-2 items-end shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]">
+          <Module hi="बोलिए" en="Speak" highlight>
             <MicModule onPress={onMic} />
           </Module>
           <Module hi="स्पीकर" en="Speaker">
@@ -110,9 +116,17 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
           </div>
           <TrainArt />
         </div>
+
+        {/* Kick plate with vents */}
+        <div className="mt-[clamp(8px,2.4vw,14px)] rounded-xl bg-gradient-to-b from-slate-700 to-slate-800 px-[8%] py-[clamp(6px,1.8vw,10px)] grid grid-cols-6 gap-[clamp(4px,1.4vw,8px)]" aria-hidden>
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span key={i} className="h-[clamp(3px,0.9vw,5px)] rounded-full bg-slate-950 shadow-[0_1px_0_rgba(255,255,255,0.12)]" />
+          ))}
+        </div>
       </div>
-      {/* Plinth */}
-      <div className="mx-[6%] h-[clamp(10px,3vw,18px)] rounded-b-lg bg-slate-400" />
+      {/* Plinth and floor shadow */}
+      <div className="mx-[6%] h-[clamp(10px,3vw,18px)] rounded-b-lg bg-gradient-to-b from-slate-500 to-slate-600" />
+      <div className="pointer-events-none absolute left-[2%] right-[2%] -bottom-3 h-6 rounded-[50%] bg-slate-900/30 blur-md" aria-hidden />
     </div>
   );
 });

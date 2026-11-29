@@ -3,12 +3,12 @@ import { forwardRef } from "react";
 import { MicIcon } from "../components/icons";
 
 /** A labelled module on the control strip (Hindi on top, English below). */
-export function Module({ hi, en, children }: { hi: string; en: string; children: React.ReactNode }) {
+export function Module({ hi, en, highlight = false, children }: { hi: string; en: string; highlight?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-1.5 min-w-0">
-      <div className="rounded-md bg-rail-900 px-1.5 py-0.5 text-center leading-tight">
-        <div className="text-[clamp(7px,1.9vw,10px)] font-bold text-white">{hi}</div>
-        <div className="text-[clamp(6px,1.6vw,8px)] uppercase tracking-wide text-white/70">{en}</div>
+      <div className={`rounded-md px-1.5 py-0.5 text-center leading-tight ${highlight ? "bg-saffron-500" : "bg-rail-900 ring-1 ring-white/10"}`}>
+        <div className={`text-[clamp(7px,1.9vw,10px)] font-bold ${highlight ? "text-rail-900" : "text-white"}`}>{hi}</div>
+        <div className={`text-[clamp(6px,1.6vw,8px)] uppercase tracking-wide ${highlight ? "text-rail-900/75 font-bold" : "text-white/70"}`}>{en}</div>
       </div>
       {children}
     </div>
@@ -22,7 +22,7 @@ export const MicModule = forwardRef<HTMLButtonElement, { onPress: () => void }>(
       ref={ref}
       onClick={onPress}
       aria-label="Microphone — tap to start speaking"
-      className="relative w-[clamp(44px,13vw,64px)] aspect-square rounded-full bg-gradient-to-b from-slate-700 to-slate-900 grid place-items-center shadow-inner focus:outline-none focus-visible:ring-4 focus-visible:ring-saffron-500"
+      className="mic-glow relative w-[clamp(44px,13vw,64px)] aspect-square rounded-full bg-gradient-to-b from-slate-700 to-slate-900 grid place-items-center focus:outline-none focus-visible:ring-4 focus-visible:ring-saffron-500"
     >
       <span className="mic-ring absolute inset-0 rounded-full bg-saffron-500/60" />
       <span className="relative w-[70%] aspect-square rounded-full bg-saffron-500 text-rail-900 grid place-items-center">

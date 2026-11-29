@@ -42,7 +42,7 @@ npm test         # parser, station matcher and full conversation tests
 
 | Path | What it is |
 |---|---|
-| `/` | The ticket machine in the station. Tap its **screen** to zoom into the kiosk, or tap its **mic** to start speaking straight away. **View machine** zooms back out, and a printed ticket slides out of the tray. |
+| `/` | The ticket machine on a station platform, next to a yellow **स्केलर × विस्पर / SCALER × WISPR** station board. Tap its **screen** to zoom into the kiosk, or tap its **mic** to start speaking straight away. **View machine** zooms back out, and a printed ticket slides out of the tray. |
 | `/kiosk` | The kiosk on its own, full screen (also `/?kiosk`) |
 | `/compare` | The same task as a manual form, timed against the last voice request, with a check that both produce identical ticket details |
 | `/admin` | Session metrics: language, turns, corrections, recognition failures, helper fallback, time to ticket, plus charts of the language mix and voice vs form time. Kept in memory only; no audio or transcripts are stored. |

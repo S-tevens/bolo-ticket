@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } fr
 import { Link } from "react-router-dom";
 import KioskPage from "../kiosk/KioskPage";
 import { MachineView } from "./MachineView";
+import { StationBoard } from "./StationBoard";
 
 type Phase = "machine" | "zooming-in" | "kiosk" | "zooming-out";
 
@@ -85,19 +86,56 @@ export default function ZoomShell() {
           className={`station-bg fixed inset-0 ${animating ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"}`}
           style={{ scrollbarGutter: "stable" }}
         >
-          <div ref={contentRef} className="min-h-full flex flex-col items-center justify-center gap-5 px-4 py-8 will-change-transform" style={style}>
-            <div className="rounded-xl bg-rail-900 text-white px-5 py-2 shadow-lg text-center leading-tight">
-              <div className="text-lg font-extrabold">टिकट · Tickets</div>
-              <div className="text-xs text-white/70">Unreserved / General · Chennai Central (demo)</div>
+          <div ref={contentRef} className="relative min-h-full flex flex-col will-change-transform" style={style}>
+            {/* Station roof with lights, and pillars on wide screens */}
+            <div className="canopy relative h-14 sm:h-16 shrink-0 flex items-end justify-around px-[6%] pb-2" aria-hidden>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <span key={i} className={`canopy-light h-1.5 w-10 sm:w-16 rounded-full ${i > 3 ? "hidden sm:block" : ""}`} />
+              ))}
             </div>
-            <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} />
-            <p className={`text-center text-slate-700 text-lg transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
-              Tap the <b>screen</b> or the <b>mic</b> to start · स्क्रीन या माइक छुएँ
-              <span className="block text-sm text-slate-500 mt-1">
-                <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
-                <Link to="/admin" className="underline">Admin</Link>
-              </span>
-            </p>
+            <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 left-[3%] w-7 rounded-sm" aria-hidden />
+            <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 right-[3%] w-7 rounded-sm" aria-hidden />
+
+            <div className="relative mt-auto flex flex-col items-center gap-5 px-4 pt-6">
+              {/* Hanging counter sign */}
+              <div className="flex flex-col items-center">
+                <div className="flex gap-24 sm:gap-32">
+                  <span className="block w-0.5 h-5 bg-slate-500" />
+                  <span className="block w-0.5 h-5 bg-slate-500" />
+                </div>
+                <div className="rounded-lg bg-rail-900 text-white px-5 py-2 shadow-lg text-center leading-tight border-b-4 border-saffron-500">
+                  <div className="text-lg font-extrabold">टिकट खिड़की · Ticket counter</div>
+                  <div className="text-xs text-white/75">Unreserved / General · Platform 1 · Chennai Central (demo)</div>
+                </div>
+              </div>
+
+              {/* Narrow screens: the board hangs above the machine */}
+              <div className="lg:hidden w-[min(84vw,360px)]">
+                <StationBoard compact />
+              </div>
+
+              <div className="flex items-end justify-center gap-10 xl:gap-16">
+                <div className="hidden lg:block w-[340px] xl:w-[440px]">
+                  <StationBoard />
+                </div>
+                <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} />
+              </div>
+            </div>
+
+            {/* Platform floor, then the safety line, tactile strip, edge and track */}
+            <div className="platform-floor shrink-0 flex flex-col">
+              <p className={`text-center text-slate-700 text-lg px-4 pt-5 pb-6 transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
+                Tap the <b>screen</b> or the <b>mic</b> to start · स्क्रीन या माइक छुएँ
+                <span className="block text-sm text-slate-600 mt-1">
+                  <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
+                  <Link to="/admin" className="underline">Admin</Link>
+                </span>
+              </p>
+              <div className="h-1.5 bg-yellow-400" aria-hidden />
+              <div className="tactile h-6 mt-6" aria-hidden />
+              <div className="h-3 bg-gradient-to-b from-slate-100 to-slate-400" aria-hidden />
+              <div className="track h-12" aria-hidden />
+            </div>
           </div>
         </div>
       )}

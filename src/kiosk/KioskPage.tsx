@@ -67,6 +67,20 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
   const k = useKiosk();
   const { state, mode, interim, micIssue } = k;
   const [helperOpen, setHelperOpen] = useState(false);
+  // Browser speech recognition needs the internet: when it drops, say so and open typing straight away.
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => {
+      setOnline(navigator.onLine);
+      if (!navigator.onLine) setHelperOpen(true);
+    };
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   const [largeText, setLargeText] = useLargeText();
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const previousOrder = useRef(state.order);
@@ -147,6 +161,11 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
           <span className="text-sm text-slate-600">Speak. Check. Collect.</span>
         </div>
         {!welcome && <StepBar state={state} />}
+        {!online && (
+          <div role="alert" className="no-print rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-3 font-semibold text-amber-900">
+            📶 {t("ui.offline", state.lang)}
+          </div>
+        )}
         <StatusBanner lang={state.lang} micIssue={micIssue} voiceAvailable={k.voiceAvailable} paused={state.paused}
           onUseHindi={() => { k.clearMicIssue(); k.setLang("hi"); }}
           onOpenHelper={() => setHelperOpen(true)} onDismissMic={() => { k.clearMicIssue(); k.micTap(); }} />

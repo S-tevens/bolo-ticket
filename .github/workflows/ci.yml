@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Type-check, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit tests (parser, matcher, conversation, audio, API server)
+        run: npm test
+      - name: Type-check and production build
+        run: npm run build
+      - name: API starts without any keys
+        run: |
+          PORT=8080 DB_FILE=/tmp/ci.db node server/index.ts &
+          for i in $(seq 1 20); do curl -fs localhost:8080/api/health && break; sleep 0.5; done
+          curl -fs localhost:8080/api/health | grep '"ok":true'
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start with docker compose (no .env, no keys)
+        run: |
+          docker compose up --build -d
+          for i in $(seq 1 30); do curl -fs localhost:3000/api/health && break; sleep 1; done
+          curl -fs localhost:3000/ | grep -q '<div id="root">'
+          curl -fs localhost:3000/api/health | grep '"ok":true'
+      - name: Issue and verify a ticket through nginx
+        run: |
+          T=$(curl -fs -X POST localhost:3000/api/tickets -H 'Content-Type: application/json' \
+            -d '{"dest":"PPTA","adults":2,"children":1,"day":"today","payMethod":"upi","lang":"hi"}')
+          ID=$(echo "$T" | node -pe 'JSON.parse(require("fs").readFileSync(0)).id')
+          SIG=$(echo "$T" | node -pe 'JSON.parse(require("fs").readFileSync(0)).sig')
+          curl -fs "localhost:3000/api/tickets/$ID?s=$SIG" | grep '"status":"valid"'
+      - if: always()
+        run: docker compose logs --no-color

@@ -78,7 +78,7 @@ export default function AdminPage() {
         <div className="evidence-notice"><strong>{saved ? "Saved sessions from this kiosk system" : "Observed in this browser session"}</strong>
           <p className="text-sm">{saved === null ? "Loading saved sessions…" : saved ? "Includes sessions saved by the API (counts and timings only)." : "The API isn't reachable, so only this tab's sessions are shown."}</p><p>These counts describe prototype sessions, not a field study or verified railway performance. Voice-only and helper-assisted sessions are separated. No impact targets are presented as results.</p></div>
         <p className="text-slate-600">
-          Session metrics are kept in memory for this browser tab only. No audio and no transcripts are stored — only counts, timings and the
+          Session metrics are saved by the API in its database (or kept in this tab when the API is offline). No audio and no transcripts are stored — only counts, timings and the
           final ticket details.
         </p>
 

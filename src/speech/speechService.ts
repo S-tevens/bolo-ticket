@@ -1,6 +1,7 @@
 // Speech in/out behind one small interface. Today it uses the browser's Web Speech API (no keys);
 // a cloud or on-device provider can replace BrowserSpeech without touching the kiosk UI.
 import { LANGS, type Lang } from "../types";
+import { canRecordAudio, WisprListener } from "./wisprSpeech";
 
 export interface RecognitionResult {
   text: string;
@@ -168,4 +169,75 @@ export class BrowserSpeech implements SpeechProvider {
   }
 }
 
-export const speech: SpeechProvider = new BrowserSpeech();
+export type Engine = "browser" | "wispr";
+
+/**
+ * The kiosk's speech: browser text-to-speech always, and listening through either the browser or the
+ * Wispr Flow API (via our server). Wispr is switched on only when the server reports a key. After two
+ * failed Wispr calls in a row it falls back to the browser for the rest of the visit.
+ */
+class KioskSpeech implements SpeechProvider {
+  private browser = new BrowserSpeech();
+  private wispr = new WisprListener();
+  private engineName: Engine = "browser";
+  private failures = 0;
+  private listeners = new Set<() => void>();
+
+  get engine(): Engine {
+    return this.engineName;
+  }
+
+  setEngine(engine: Engine) {
+    if (engine === "wispr" && !canRecordAudio()) engine = "browser";
+    if (engine === this.engineName) return;
+    this.engineName = engine;
+    this.failures = 0;
+    this.listeners.forEach((cb) => cb());
+  }
+
+  onEngineChange(cb: () => void) {
+    this.listeners.add(cb);
+    return () => {
+      this.listeners.delete(cb);
+    };
+  }
+
+  canRecognize() {
+    return this.engineName === "wispr" ? canRecordAudio() : this.browser.canRecognize();
+  }
+  hasVoice(lang: Lang) {
+    return this.browser.hasVoice(lang);
+  }
+  listen(lang: Lang, h: ListenHandlers) {
+    if (this.engineName !== "wispr") return this.browser.listen(lang, h);
+    this.wispr.listen(
+      lang,
+      {
+        ...h,
+        onResult: (r) => {
+          this.failures = 0;
+          h.onResult(r);
+        },
+      },
+      () => {
+        this.failures += 1;
+        if (this.failures >= 2) this.setEngine("browser");
+      },
+    );
+  }
+  stopListening() {
+    this.browser.stopListening();
+    this.wispr.stopListening();
+  }
+  speak(text: string, lang: Lang) {
+    return this.browser.speak(text, lang);
+  }
+  stopSpeaking() {
+    this.browser.stopSpeaking();
+  }
+  onVoicesChanged(cb: () => void) {
+    return this.browser.onVoicesChanged(cb);
+  }
+}
+
+export const speech = new KioskSpeech();

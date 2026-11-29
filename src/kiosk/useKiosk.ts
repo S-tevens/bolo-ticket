@@ -53,6 +53,16 @@ export function useKiosk() {
   const turnId = useRef(0);
   const [, setVoicesVersion] = useState(0);
   useEffect(() => speech.onVoicesChanged(() => setVoicesVersion((v) => v + 1)), []);
+  // The listening engine can change (Wispr switched on at startup, or back to the browser after failures).
+  const [engine, setEngineState] = useState(speech.engine);
+  useEffect(
+    () =>
+      speech.onEngineChange(() => {
+        setEngineState(speech.engine);
+        if (speech.canRecognize()) setMicIssue((m) => (m === "unsupported" ? null : m));
+      }),
+    [],
+  );
 
   // Help questions after the ticket belong to the finished session, so they never open a new one.
   const beginSession = () => {
@@ -209,6 +219,8 @@ export function useKiosk() {
     micIssue,
     clearMicIssue: () => setMicIssue(null),
     voiceAvailable: speech.hasVoice(state.lang),
+    /** Which speech-to-text engine is listening: the browser's, or Wispr via the API. */
+    engine,
     canRecognize: speech.canRecognize(),
     micTap,
     helperSubmit,

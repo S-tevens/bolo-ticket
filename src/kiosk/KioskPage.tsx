@@ -200,6 +200,9 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
       </main>
       <footer className="kiosk-footer no-print">
         <span>{t("ui.demoNotice", state.lang)}</span>
+        <span className="speech-engine" title="Speech-to-text engine in use">
+          🎙 {k.engine === "wispr" ? "Wispr Flow speech" : "Browser speech"}
+        </span>
         <nav aria-label="Demo tools"><Link to="/compare">Voice vs form</Link><Link to="/admin">Demo evidence</Link></nav>
       </footer>
     </div>

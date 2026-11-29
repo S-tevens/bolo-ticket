@@ -562,3 +562,4 @@ button { touch-action: manipulation; }
 .home-machine-fit { height:clamp(360px, calc(100svh - 240px), 680px); }
 @media (max-width:900px) { .home-machine-fit { height:480px; } }
 @media (max-width:640px) { .home-machine-fit { height:390px; } }
+.station-scene>div.home-machine-fit { display:flex; }

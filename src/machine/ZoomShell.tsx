@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { MicIcon } from "../components/icons";
 import KioskPage from "../kiosk/KioskPage";
 import { MachineView } from "./MachineView";
 import { FitBox } from "./FitBox";
+import { StationBoard } from "./StationBoard";
 
 type Phase = "machine" | "zooming-in" | "kiosk" | "zooming-out";
 
 const DURATION = 700;
+/** How long the platform waits before pointing the passenger at the screen. */
 const HINT_DELAY_MS = 5_000;
 const EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -79,7 +80,8 @@ export default function ZoomShell() {
   }, [phase, zoomedStyle]);
 
   const showMachine = phase !== "kiosk";
-  // Show the callout after five seconds and retain it until entry into the kiosk.
+  // 5 s after the platform appears, point the passenger at the screen. Other activity doesn't dismiss it:
+  // the hint stays until the screen (or mic) is tapped, which zooms into the kiosk.
   const [hint, setHint] = useState(false);
   useEffect(() => {
     setHint(false);
@@ -96,45 +98,46 @@ export default function ZoomShell() {
           className={`station-bg fixed inset-0 ${animating ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"}`}
           style={{ scrollbarGutter: "stable" }}
         >
-          <div ref={contentRef} className={`relative min-h-full flex flex-col ${animating ? "will-change-transform scene-animating" : ""}`} style={style}>
+          {/* will-change only while zooming: if it stays on, Chrome keeps the layer rasterised at the zoomed-in
+              size after zooming out, runs out of GPU tiles and the machine flickers. */}
+          <div
+            ref={contentRef}
+            className={`relative h-full min-h-[540px] flex flex-col ${animating ? "will-change-transform scene-animating" : ""}`}
+            style={style}
+          >
             {/* Station roof with lights, and pillars on wide screens */}
-            <div className="canopy relative h-14 sm:h-16 shrink-0 flex items-end justify-around px-[6%] pb-2" aria-hidden>
+            <div className="canopy relative h-12 sm:h-14 shrink-0 flex items-end justify-around px-[6%] pb-2" aria-hidden>
               {Array.from({ length: 6 }).map((_, i) => (
                 <span key={i} className={`canopy-light h-1.5 w-10 sm:w-16 rounded-full ${i > 3 ? "hidden sm:block" : ""}`} />
               ))}
             </div>
-            <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 left-[3%] w-7 rounded-sm" aria-hidden />
-            <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 right-[3%] w-7 rounded-sm" aria-hidden />
 
-            <div className="station-content relative flex flex-col items-center gap-5 px-4 pt-6">
-              {/* Hanging counter sign */}
-              <div className="flex flex-col items-center">
-                <div className="flex gap-24 sm:gap-32">
-                  <span className="block w-0.5 h-5 bg-slate-500" />
-                  <span className="block w-0.5 h-5 bg-slate-500" />
-                </div>
-                <div className="rounded-lg bg-rail-900 text-white px-5 py-2 shadow-lg text-center leading-tight border-b-4 border-saffron-500">
-                  <div className="text-lg font-extrabold">टिकट खिड़की · Ticket counter</div>
-                  <div className="text-xs text-white/75">Unreserved / General · Platform 1 · Chennai Central (demo)</div>
-                </div>
-              </div>
-
-              <div className="station-intro">
-                <figure className="hackathon-brand">
-                  <div className="hackathon-sign">
-                    <img src="/images/scaler-wisper-railway-sign.png" alt="Scaler × Wisper hackathon railway sign" width="1122" height="1402" fetchPriority="high" />
+            {/* The scene between roof and floor: scaled to fit, machine centred, board at the far left */}
+            <div className="relative flex-1 min-h-0 flex flex-col px-3 pt-3 lg:pt-4">
+              <FitBox id="scene" className="flex-1 w-full">
+                <div className="flex flex-col items-center gap-[clamp(8px,1.6vh,18px)]">
+                  {/* Narrow screens: the counter sign hangs above the machine */}
+                  <div className="xl:hidden">
+                    <CounterSign />
                   </div>
-                  <figcaption>Built for the Scaler × Wisper hackathon</figcaption>
-                </figure>
-                <h1>A ticket starts <br />with a conversation.</h1>
-                <p>Speak in your language. Check your journey.<br />Collect your demo ticket.</p>
-                <div className="home-actions"><button className="station-start" onClick={() => zoomIn(true)}><MicIcon className="w-7 h-7" /><span>Start speaking<small>दबाएँ और बोलें</small></span></button>
-                  <button className="home-touch" onClick={() => zoomIn(false)}>Use touch or type · टाइप करें</button></div>
-                <span className="station-caption">6 languages · No station codes needed</span>
+
+                  {/* Narrow screens: the board hangs above the machine */}
+                  <div className="lg:hidden w-[min(84vw,360px)]">
+                    <StationBoard compact />
+                  </div>
+
+                  <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={hint} />
+                </div>
+              </FitBox>
+
+              {/* Wide screens: the counter sign hangs from the roof on the right, balancing the board */}
+              <div className="hidden xl:block absolute top-0 right-[3%]">
+                <CounterSign rods="h-6" />
               </div>
 
-              <div className="station-scene flex items-end justify-center">
-                <FitBox id="home-machine" className="home-machine-fit"><MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={hint} /></FitBox>
+              {/* Wide screens: the board stands on the platform at the far left */}
+              <div className="hidden lg:block absolute bottom-0 left-[1.5%] w-[min(19vw,calc((100vh-200px)*0.62))] xl:w-[min(23vw,calc((100vh-200px)*0.62))]">
+                <StationBoard />
               </div>
             </div>
 
@@ -142,7 +145,7 @@ export default function ZoomShell() {
             <div className="platform-floor shrink-0 flex flex-col">
               <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
                 Tap the <b>screen</b> or the <b>mic</b> to start · स्क्रीन या माइक छुएँ
-                <span className="block text-sm text-slate-600 mt-1">
+                <span className="block text-xs sm:text-sm text-slate-600 mt-0.5">
                   <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
                   <Link to="/admin" className="underline">Admin</Link>
                 </span>
@@ -161,5 +164,21 @@ export default function ZoomShell() {
         <KioskPage onExit={zoomOut} micRequest={micRequest} onTicket={setTicket} />
       </div>
     </>
+  );
+}
+
+/** "Ticket counter" sign hanging on two rods. */
+function CounterSign({ rods = "h-4" }: { rods?: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="flex gap-24 sm:gap-32">
+        <span className={`block w-0.5 ${rods} bg-slate-500`} />
+        <span className={`block w-0.5 ${rods} bg-slate-500`} />
+      </div>
+      <div className="rounded-lg bg-rail-900 text-white px-5 py-2 shadow-lg text-center leading-tight border-b-4 border-saffron-500">
+        <div className="text-lg font-extrabold">टिकट खिड़की · Ticket counter</div>
+        <div className="text-xs text-white/75">Unreserved / General · Platform 1 · Chennai Central (demo)</div>
+      </div>
+    </div>
   );
 }

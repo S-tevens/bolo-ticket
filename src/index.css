@@ -237,26 +237,12 @@ button { touch-action: manipulation; }
 .ticket-success { display:flex; align-items:center; gap:14px; border:1px solid #a6d6bd; color:#165b3b; background:#eefaf3; padding:18px; border-radius:12px; }
 .ticket-success strong { font-size:1.125rem; }
 .ticket-success p { font-size:0.875rem; margin-top:4px; }
-/* Station scene: a clear entrance alongside the familiar machine. */
-.station-content { width:min(1120px, 100%); margin:auto; padding-top:18px; padding-bottom:22px; display:grid; grid-template-columns:1fr 1fr; gap:20px 44px; }
-.station-content>div:first-child { grid-column:1/-1; margin-bottom:8px; }
-.station-intro { align-self:center; padding:20px 24px; }
-.station-intro h1 { font-size:clamp(2rem, 4vw, 3.375rem); font-weight:800; line-height:1.15; letter-spacing:-1.5px; margin:16px 0; color:#142148; }
-.station-intro>p:not(.eyebrow) { font-size:1.125rem; line-height:1.7; color:#53627a; }
-.station-start { display:flex; flex-direction:column; background:#142148; color:#fff; border-radius:12px; padding:16px 30px; font-size:1.25rem; font-weight:750; margin-top:26px; min-height:64px; box-shadow:0 4px 0 #efb23d; }
-.station-start:hover { background:#253b6a; }
-.station-start span { font-size:0.875rem; font-weight:500; color:#ffe0a0; margin-top:2px; }
-.station-caption { display:block; color:#596783; font-size:0.8125rem; margin-top:22px; }
-.station-scene>div:first-child { display:none; }
-.station-scene>div:last-child { width:min(43vw, 430px); }
-.canopy { height:38px; }
 @media (max-width: 900px) {
   .kiosk-workspace { grid-template-columns:minmax(0, 1fr) 235px; gap:16px; }
   .journey-sidebar { padding:20px; }
   .toolbar-inner { gap:8px; }
   .is-welcome .journey-sidebar { display:none; }
   .kiosk-workspace.is-welcome { grid-template-columns:1fr; }
-  .station-scene>div:last-child { width:min(46vw, 430px); }
 }
 @media (max-width: 640px) {
   .kiosk-header-inner { padding:14px 16px; }
@@ -295,52 +281,10 @@ button { touch-action: manipulation; }
   .kiosk-footer { padding:0 16px 16px; font-size:0.6875rem; }
   .step-bar { font-size:0.75rem; }
   .step-bar li>span:last-child { font-size:0.75rem; }
-  .station-content { display:flex; gap:14px; padding-top:10px; }
-  .station-content>div:first-child { margin-bottom:0; }
-  .station-intro { text-align:center; padding:4px 14px 10px; }
-  .station-intro h1 { font-size:2rem; margin:10px 0; letter-spacing:-.8px; }
-  .station-intro h1 br { display:none; }
-  .station-intro>p:not(.eyebrow) { font-size:0.9375rem; line-height:1.5; }
-  .station-start { margin:16px auto 0; padding:12px 28px; font-size:1.125rem; }
-  .station-caption { margin-top:14px; font-size:0.75rem; }
-  .station-scene>div:last-child { width:min(82vw, 360px); }
 }
-@media (min-width: 641px) and (max-width: 900px) {
-  .station-content { display:flex; gap:16px; padding-top:12px; }
-  .station-intro { text-align:center; padding:4px 14px 10px; }
-  .station-intro h1 { font-size:2.25rem; margin:10px 0; letter-spacing:-.8px; }
-  .station-intro h1 br { display:none; }
-  .station-intro>p:not(.eyebrow) { font-size:1rem; line-height:1.5; }
-  .station-start { margin:18px auto 0; padding:12px 28px; font-size:1.125rem; }
-  .station-caption { margin-top:14px; }
-  .station-scene>div:last-child { width:420px; }
-}
-.station-scene>div:first-child { display:block; }
-@media (max-width:640px) { .station-scene>div:first-child { width:min(82vw, 360px); } }
 
-/* Supplied hackathon artwork, framed around its station-name panel. */
-.hackathon-brand { margin:0 0 22px; }
-.hackathon-sign { width:min(100%, 320px); aspect-ratio: 1.85; overflow:hidden; }
-.hackathon-sign img { display:block; width:100%; height:auto; }
-.hackathon-brand figcaption { color:#596783; font-size:.8125rem; margin-top:8px; }
-@media (max-width:900px) {
-  .hackathon-brand { margin:0 0 18px; }
-  .hackathon-sign { width:min(100%, 270px); margin:0 auto; }
-  .hackathon-brand figcaption { font-size:.75rem; }
-}
 
 /* Conversation-first booking and visible corrections. */
-.home-actions { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
-.home-actions .station-start { flex-direction:row; align-items:center; gap:12px; }
-.home-actions .station-start>span { color:white; font-size:1.25rem; margin:0; text-align:left; }
-.home-actions .station-start small { display:block; color:#ffe0a0; font-size:.875rem; font-weight:500; margin-top:4px; }
-.home-touch { min-height:44px; color:#354a72; font-size:.9375rem; text-decoration:underline; text-underline-offset:4px; }
-.station-intro { align-self:start; padding-top:16px; }
-.hackathon-brand { margin-bottom:16px; }
-.hackathon-sign { width:min(100%, 240px); }
-.station-intro h1 { font-size:clamp(2rem, 3.5vw, 3rem); }
-.station-intro>p:not(.eyebrow) { font-size:1rem; }
-.station-start { margin-top:18px; }
 .correction-feedback:empty { display:none; }
 .correction-feedback { position:sticky; top:10px; z-index:8; }
 .correction-feedback p { display:flex; align-items:center; gap:12px; padding:14px 18px; border:1px solid #83c6a6; border-radius:12px; color:#155b3c; background:#ebfaf1; box-shadow:0 4px 18px #14214812; font-size:1rem; font-weight:700; }
@@ -389,26 +333,7 @@ button { touch-action: manipulation; }
 .ticket-success svg { flex-shrink:0; }
 .evidence-notice { background:#eaf2ff; border:1px solid #bfcee6; border-radius:12px; padding:18px; color:#263e67; }
 .evidence-notice p { line-height:1.6; margin-top:6px; font-size:.9375rem; }
-@media (max-width:900px) {
-  .home-actions { align-items:center; }
-  .home-actions .station-start { margin-top:14px; }
-  .station-intro { align-self:center; }
-  .hackathon-sign { width:min(100%, 200px); }
-  .hackathon-brand figcaption { font-size:.6875rem; }
-  .station-intro h1 { font-size:2rem; margin:8px 0; }
-  .station-intro>p:not(.eyebrow) { font-size:.875rem; }
-}
 @media (max-width:640px) {
-  .station-content { gap:10px; }
-  .station-content>div:first-child { display:none; }
-  .hackathon-brand { margin-bottom:10px; }
-  .hackathon-sign { width:170px; }
-  .station-intro { padding-top:6px; }
-  .station-intro h1 { font-size:1.75rem; }
-  .home-actions .station-start>span { font-size:1.125rem; }
-  .home-actions .station-start { padding:12px 24px; }
-  .home-touch { font-size:.875rem; }
-  .station-caption { margin-top:8px; }
   .journey-sidebar { order:-1; }
   .is-welcome .journey-sidebar { display:none; }
   .summary-title { font-size:.9375rem; margin:5px 0 10px; }
@@ -558,26 +483,5 @@ button { touch-action: manipulation; }
 .paper-ticket { animation:paperTicketArrive .65s ease-out both; }
 @media (prefers-reduced-motion:reduce) { .paper-ticket { animation:none; } }
 @media print { .paper-ticket { animation:none; } }
-/* Retain main's fit-to-height machine and pause decorative loops during camera moves. */
-.home-machine-fit { height:clamp(360px, calc(100svh - 240px), 680px); }
-@media (max-width:900px) { .home-machine-fit { height:480px; } }
-@media (max-width:640px) { .home-machine-fit { height:390px; } }
-.station-scene>div.home-machine-fit { display:flex; }
 
 /* Supplied ticket artwork; embedded sample values stay separate from live booking details. */
-.virtual-ticket { background:#fff; border:1px solid #d6dee8; border-radius:14px; overflow:hidden; }
-.virtual-ticket-artwork { padding:20px 10px; background:radial-gradient(ellipse at top, #53615c, #303b37); }
-.virtual-ticket-artwork img { display:block; width:100%; height:auto; filter:drop-shadow(0 8px 8px #0005); }
-.virtual-ticket-caption { padding:10px 16px; background:#fff5e3; color:#835327; font-size:.8125rem; line-height:1.5; text-align:center; border-bottom:1px solid #ecdfc6; }
-.virtual-booking-details { padding:20px; }
-.virtual-booking-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
-.virtual-booking-heading h2 { font-size:1.125rem; font-weight:750; }
-.virtual-booking-heading>span { font-family:ui-monospace,monospace; color:#596783; font-size:.8125rem; }
-.virtual-booking-details dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 16px; }
-.virtual-booking-details dt { font-size:.8125rem; color:#596783; }
-.virtual-booking-details dd { font-size:1.125rem; font-weight:700; margin-top:5px; overflow-wrap:anywhere; }
-.virtual-booking-details dd small { display:block; font-size:.75rem; color:#596783; font-weight:500; margin-top:3px; }
-.virtual-ticket-issued { margin-top:20px; padding-top:14px; border-top:1px solid #e3e8ef; font-size:.75rem; color:#596783; }
-.virtual-ticket-notice { margin-top:10px; font-size:.8125rem; color:#925633; font-weight:650; }
-@media(max-width:640px) { .virtual-booking-details { padding:16px; } .virtual-booking-details dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; } .virtual-ticket-artwork { padding:16px 4px; } }
-@media print { .virtual-ticket.print-area { position:relative; width:175mm; max-width:100%; margin:0 auto; box-shadow:none; break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact; } .virtual-ticket-artwork img { filter:none; } }

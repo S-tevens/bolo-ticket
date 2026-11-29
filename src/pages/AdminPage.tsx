@@ -35,9 +35,10 @@ const langName = (code: string) => LANGS.find((l) => l.code === code)?.english ?
 /** Operator view of the impact metrics. Kept in memory only — no audio or transcripts are stored. */
 export default function AdminPage() {
   const all = useSessions();
-  const voice = all.filter((s) => s.mode === "voice");
+  const kiosk = all.filter((s) => s.mode === "voice");
+  const assisted = kiosk.filter((s) => s.helperUsed);
+  const voice = kiosk.filter((s) => !s.helperUsed);
   const tickets = voice.filter((s) => s.outcome === "ticket");
-  const unaided = tickets.filter((s) => !s.helperUsed);
   const ttt = tickets.map(timeToTicket).filter((x): x is number => x !== undefined);
   const byLang = new Map<string, number>();
   voice.forEach((s) => s.langsUsed.forEach((l) => byLang.set(l, (byLang.get(l) ?? 0) + 1)));
@@ -46,19 +47,21 @@ export default function AdminPage() {
   const formConfirm = median(all.filter((s) => s.mode === "manual").map(timeToConfirm).filter((x): x is number => x !== undefined));
 
   const tiles = [
-    ["Voice sessions", String(voice.length)],
-    ["Tickets issued", String(tickets.length)],
-    ["Median time to ticket", fmtSeconds(median(ttt))],
-    ["Completed without helper", tickets.length ? `${Math.round((unaided.length / tickets.length) * 100)}%` : "—"],
-    ["Corrections", String(voice.reduce((n, s) => n + s.corrections, 0))],
-    ["Recognition failures", String(voice.reduce((n, s) => n + s.failures, 0))],
+    ["Voice-only sessions", String(voice.length)],
+    ["Assisted / typed sessions", String(assisted.length)],
+    ["Demo tickets · all input routes", String(kiosk.filter(s => s.outcome === "ticket").length)],
+    ["Demo tickets · voice only", String(tickets.length)],
+    ["Median time · voice only", fmtSeconds(median(ttt))],
+    ["Voice-only completion", voice.length ? `${Math.round((tickets.length / voice.length) * 100)}%` : "—"],
+    ["Corrections · voice only", String(voice.reduce((n, s) => n + s.corrections, 0))],
+    ["Recognition failures · voice only", String(voice.reduce((n, s) => n + s.failures, 0))],
   ];
 
   return (
     <div className="min-h-screen bg-slate-100">
       <header className="bg-rail-900 text-white px-4 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <h1 className="text-2xl font-extrabold">Bolo Ticket · Admin</h1>
+        <div className="max-w-5xl mx-auto flex flex-wrap gap-3 items-center justify-between">
+          <h1 className="text-2xl font-extrabold">Bolo Ticket · Demo evidence</h1>
           <nav className="flex gap-4 text-white/90 underline">
             <Link to="/">Kiosk</Link>
             <Link to="/compare">Voice vs form</Link>
@@ -66,6 +69,7 @@ export default function AdminPage() {
         </div>
       </header>
       <main className="max-w-5xl mx-auto p-4 flex flex-col gap-5">
+        <div className="evidence-notice"><strong>Observed in this browser session</strong><p>These counts describe prototype sessions, not a field study or verified railway performance. Voice-only and helper-assisted sessions are separated. No impact targets are presented as results.</p></div>
         <p className="text-slate-600">
           Session metrics are kept in memory for this browser tab only. No audio and no transcripts are stored — only counts, timings and the
           final ticket details.
@@ -108,7 +112,7 @@ export default function AdminPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
-                {["#", "Mode", "Language(s)", "Turns", "Taps", "Corrections", "Failures", "Helper", "To confirm", "To ticket", "Outcome", "Ticket"].map((h) => (
+                {["#", "Input route", "Language(s)", "Turns", "Taps", "Corrections", "Failures", "Helper", "To confirm", "To ticket", "Outcome", "Ticket"].map((h) => (
                   <th key={h} className="px-3 py-2 font-semibold whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -124,7 +128,7 @@ export default function AdminPage() {
               {[...all].reverse().map((s) => (
                 <tr key={s.id} className="border-t border-slate-100">
                   <td className="px-3 py-2">{s.id}</td>
-                  <td className="px-3 py-2">{s.mode}</td>
+                  <td className="px-3 py-2">{s.mode === "manual" ? "Manual form" : s.helperUsed ? "Assisted / typed" : "Voice only"}</td>
                   <td className="px-3 py-2">{s.langsUsed.map(langName).join(", ")}</td>
                   <td className="px-3 py-2">{s.turns}</td>
                   <td className="px-3 py-2">{s.taps}</td>

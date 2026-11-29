@@ -1,8 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { MicIcon } from "../components/icons";
 import KioskPage from "../kiosk/KioskPage";
 import { MachineView } from "./MachineView";
-import { StationBoard } from "./StationBoard";
 
 type Phase = "machine" | "zooming-in" | "kiosk" | "zooming-out";
 
@@ -96,7 +96,7 @@ export default function ZoomShell() {
             <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 left-[3%] w-7 rounded-sm" aria-hidden />
             <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 right-[3%] w-7 rounded-sm" aria-hidden />
 
-            <div className="relative mt-auto flex flex-col items-center gap-5 px-4 pt-6">
+            <div className="station-content relative flex flex-col items-center gap-5 px-4 pt-6">
               {/* Hanging counter sign */}
               <div className="flex flex-col items-center">
                 <div className="flex gap-24 sm:gap-32">
@@ -109,15 +109,21 @@ export default function ZoomShell() {
                 </div>
               </div>
 
-              {/* Narrow screens: the board hangs above the machine */}
-              <div className="lg:hidden w-[min(84vw,360px)]">
-                <StationBoard compact />
+              <div className="station-intro">
+                <figure className="hackathon-brand">
+                  <div className="hackathon-sign">
+                    <img src="/images/scaler-wisper-railway-sign.png" alt="Scaler × Wisper hackathon railway sign" width="1122" height="1402" fetchPriority="high" />
+                  </div>
+                  <figcaption>Built for the Scaler × Wisper hackathon</figcaption>
+                </figure>
+                <h1>A ticket starts <br />with a conversation.</h1>
+                <p>Speak in your language. Check your journey.<br />Collect your demo ticket.</p>
+                <div className="home-actions"><button className="station-start" onClick={() => zoomIn(true)}><MicIcon className="w-7 h-7" /><span>Start speaking<small>दबाएँ और बोलें</small></span></button>
+                  <button className="home-touch" onClick={() => zoomIn(false)}>Use touch or type · टाइप करें</button></div>
+                <span className="station-caption">6 languages · No station codes needed</span>
               </div>
 
-              <div className="flex items-end justify-center gap-10 xl:gap-16">
-                <div className="hidden lg:block w-[340px] xl:w-[440px]">
-                  <StationBoard />
-                </div>
+              <div className="station-scene flex items-end justify-center">
                 <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} />
               </div>
             </div>

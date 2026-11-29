@@ -21,9 +21,9 @@ export function stepIndex(s: KioskState): number {
 
 export function StepBar({ state }: { state: KioskState }) {
   const current = stepIndex(state);
-  if (current < 0) return null;
+
   return (
-    <ol className="no-print grid grid-cols-5 gap-1.5" aria-label="Progress">
+    <ol className="step-bar no-print grid grid-cols-5 gap-1.5" aria-label="Progress">
       {STEPS.map((k, i) => {
         const done = i < current;
         const now = i === current;
@@ -32,7 +32,7 @@ export function StepBar({ state }: { state: KioskState }) {
             <span
               className={`h-2 w-full rounded-full transition-colors duration-500 ${done ? "bg-emerald-500" : now ? "bg-saffron-500" : "bg-slate-300"}`}
             />
-            <span className={`text-xs sm:text-sm leading-tight ${now ? "font-bold text-slate-900" : done ? "text-emerald-700" : "text-slate-400"}`}>
+            <span className={`text-sm leading-tight ${now ? "font-bold text-slate-900" : done ? "text-emerald-700" : "text-slate-400"}`}>
               {done ? "✓ " : ""}
               {t(k, state.lang)}
             </span>

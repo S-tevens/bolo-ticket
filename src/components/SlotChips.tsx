@@ -1,16 +1,18 @@
 // "Understood so far": each detail of the request appears as a chip as soon as the parser hears it.
+import { fareFor } from "../domain";
 import { localName, t, type PhraseKey } from "../i18n/prompts";
 import { byCode } from "../nlu/stationMatcher";
+import type { JourneyField } from "../kiosk/journeyChanges";
 import type { KioskState } from "../kiosk/kioskMachine";
 
 interface Chip {
-  id: string;
+  id: JourneyField;
   label: PhraseKey;
   value?: string;
   active: boolean;
 }
 
-export function SlotChips({ state }: { state: KioskState }) {
+export function SlotChips({ state, updatedFields = [] }: { state: KioskState; updatedFields?: JourneyField[] }) {
   const { order, lang, pending, choices } = state;
   const dest = order.dest
     ? localName(order.dest, lang)
@@ -31,30 +33,33 @@ export function SlotChips({ state }: { state: KioskState }) {
   ];
 
   return (
-    <section aria-label={t("ui.understood", "en")} className="no-print">
-      <div className="text-sm text-slate-500 mb-1.5">
+    <section aria-label={t("ui.understood", "en")} className="journey-summary no-print">
+      <span className="eyebrow">{t("ui.yourJourney", lang)}</span>
+      <div className="summary-title">
         {t("ui.understood", lang)}
         {lang !== "en" && <span className="opacity-70"> · {t("ui.understood", "en")}</span>}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="summary-fields">
         {chips.map((c) => (
           <div
             key={`${c.id}:${c.value ?? ""}`}
-            className={`pop rounded-2xl border-2 px-3 py-1.5 min-w-[7rem] ${
+            className={`summary-field ${updatedFields.includes(c.id) ? "field-updated" : ""} pop rounded-xl border px-4 py-3 ${
               c.active
-                ? "border-saffron-500 bg-amber-50 ring-4 ring-amber-200/60"
+                ? "border-saffron-500 bg-amber-50 "
                 : c.value
                   ? "border-emerald-500 bg-emerald-50"
                   : "border-dashed border-slate-300 bg-white"
             }`}
           >
-            <div className="text-xs uppercase tracking-wide text-slate-500">{t(c.label, lang)}</div>
-            <div className={`text-lg font-bold leading-tight ${c.value ? "text-slate-900" : "text-slate-400"}`}>
+            <div className="text-sm uppercase tracking-wide text-slate-500">{t(c.label, lang)}</div>
+            <div className={`text-xl font-bold leading-snug ${c.value ? "text-slate-900" : "text-slate-400"}`}>
               {c.value ? (c.active || c.value.endsWith("?") ? c.value : `${c.value} ✓`) : "?"}
             </div>
           </div>
         ))}
       </div>
+      {state.order.dest && state.order.adults !== undefined && state.order.children !== undefined && <div className="summary-fare"><span>{t("ui.fare", state.lang)}<small>{t("ui.demoPayment", lang)}</small></span><strong>₹{fareFor(state.order).total}</strong></div>}
+      <p className="summary-footnote">{t("ui.from", lang)} Chennai Central · MAS<br />{t("ui.demoNotice", lang)}</p>
     </section>
   );
 }

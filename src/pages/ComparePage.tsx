@@ -10,7 +10,7 @@ import { ORIGIN, STATIONS } from "../nlu/stationMatcher";
 export default function ComparePage() {
   const sessions = useSessions();
   const lastVoice = useMemo(
-    () => [...sessions].reverse().find((s) => s.mode === "voice" && s.confirmedAt && s.order),
+    () => [...sessions].reverse().find((s) => s.mode === "voice" && !s.helperUsed && s.confirmedAt && s.order),
     [sessions],
   );
 
@@ -59,7 +59,7 @@ export default function ComparePage() {
   return (
     <div className="min-h-screen bg-slate-100">
       <header className="bg-rail-900 text-white px-4 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+        <div className="max-w-5xl mx-auto flex flex-wrap gap-3 items-center justify-between">
           <h1 className="text-2xl font-extrabold">Voice vs manual form</h1>
           <nav className="flex gap-4 text-white/90 underline">
             <Link to="/">Kiosk</Link>
@@ -121,9 +121,9 @@ export default function ComparePage() {
 
         <section className="flex flex-col gap-4">
           <div className="bg-white rounded-2xl shadow-sm p-5">
-            <h2 className="text-xl font-bold mb-3">Result</h2>
+            <h2 className="text-xl font-bold mb-3">Observed result</h2><p className="text-sm text-slate-600 mb-3">Helper-typed sessions are excluded. Compare identical journeys. This measures interaction time, not station queue time.</p>
             <div className="grid grid-cols-2 gap-3 text-center">
-              <Stat title="Voice (last kiosk request)" time={fmtSeconds(voiceMs)} sub={lastVoice ? `${lastVoice.turns} spoken turns · ${lastVoice.taps} taps` : "No voice request yet"} />
+              <Stat title="Voice (last unassisted request)" time={fmtSeconds(voiceMs)} sub={lastVoice ? `${lastVoice.turns} spoken turns · ${lastVoice.taps} taps` : "No voice request yet"} />
               <Stat title="Manual form" time={fmtSeconds(manualMs)} sub={result ? `${result.taps} clicks / key presses` : "Fill the form →"} />
             </div>
             {voiceMs !== undefined && manualMs !== undefined && (

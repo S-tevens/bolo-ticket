@@ -1,15 +1,15 @@
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import KioskPage from "../kiosk/KioskPage";
 import { MachineView } from "./MachineView";
 import { FitBox } from "./FitBox";
-import { useIdle } from "./useIdle";
 import { StationBoard } from "./StationBoard";
 
 type Phase = "machine" | "zooming-in" | "kiosk" | "zooming-out";
 
 const DURATION = 700;
-const IDLE_HINT_MS = 10_000;
+/** How long the platform waits before pointing the passenger at the screen. */
+const HINT_DELAY_MS = 5_000;
 const EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -80,8 +80,15 @@ export default function ZoomShell() {
   }, [phase, zoomedStyle]);
 
   const showMachine = phase !== "kiosk";
-  // After 10 s with no activity on the platform, point the passenger at the screen.
-  const idle = useIdle(IDLE_HINT_MS, phase === "machine");
+  // 5 s after the platform appears, point the passenger at the screen. Other activity doesn't dismiss it:
+  // the hint stays until the screen (or mic) is tapped, which zooms into the kiosk.
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    setHint(false);
+    if (phase !== "machine") return;
+    const id = window.setTimeout(() => setHint(true), HINT_DELAY_MS);
+    return () => window.clearTimeout(id);
+  }, [phase]);
   const animating = phase === "zooming-in" || phase === "zooming-out";
 
   return (
@@ -119,7 +126,7 @@ export default function ZoomShell() {
                     <StationBoard compact />
                   </div>
 
-                  <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={idle} />
+                  <MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={hint} />
                 </div>
               </FitBox>
 

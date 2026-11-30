@@ -770,3 +770,35 @@ button { touch-action: manipulation; }
   .machine-screen-cta { transition: none; }
   .machine-start-screen:is(:hover, :focus-visible, :active) .machine-screen-cta { transform: none; }
 }
+
+/* Fit the station entrance into a laptop window at normal browser zoom. */
+@media screen and (min-width: 600px) and (max-height: 950px) {
+  .station-night .canopy { height: clamp(38px, 6svh, 54px); }
+  .station-night .station-content {
+    padding-block: clamp(6px, 1.2svh, 12px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: clamp(8px, 1.6svh, 15px);
+  }
+  .station-night .station-content > :first-child > :first-child span { height: 12px; }
+  .station-night .home-machine-fit { height: max(310px, calc(100svh - 252px)); max-height: 660px; }
+  .station-night .station-intro { padding-block: 6px; }
+  .station-night .hackathon-sign { width: min(100%, clamp(190px, 31svh, 290px)); }
+  .station-night .station-intro h1 {
+    font-size: clamp(1.65rem, min(4vw, 5.7svh), 3.1rem);
+    margin-block: 10px;
+  }
+  .station-night .station-intro > p { font-size: clamp(.9rem, 2.15svh, 1.05rem); line-height: 1.45; }
+  .station-night .home-actions { margin-top: 14px; gap: 8px 12px; }
+  .station-night .station-start { min-height: 48px; padding: 7px 18px; font-size: 1rem; }
+  .station-night .station-caption { margin-top: 10px; }
+  .station-night .platform-queue { width: min(94%, 49svh, 425px); }
+  .station-night .platform-floor > p { padding-block: 5px; }
+}
+
+@media screen and (min-width: 600px) and (max-width: 680px) and (max-height: 950px) {
+  .station-night .station-content { column-gap: 20px; }
+  .station-night .station-intro { text-align: left; }
+  .station-night .hackathon-sign, .station-night .station-guide { margin-inline: 0; }
+  .station-night .home-actions { justify-content: flex-start; }
+  .station-night .platform-queue { position: absolute; bottom: 0; left: -6%; margin: 0; width: 94%; }
+}

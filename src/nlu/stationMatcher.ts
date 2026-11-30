@@ -2,11 +2,12 @@ import stationData from "../data/stations.json";
 import type { Station, StationCandidate } from "../types";
 import { normalize, phonetic, similarity, tokenize } from "./normalize";
 
-export const STATIONS: Station[] = stationData.stations;
+export const STATIONS: Station[] = [...stationData.stations, ...stationData.directory];
 export const ORIGIN: Station = STATIONS.find((s) => s.code === stationData.origin)!;
 export const COMMON_CODES: string[] = stationData.common;
 
-export const byCode = (code: string): Station | undefined => STATIONS.find((s) => s.code === code);
+const STATION_BY_CODE = new Map(STATIONS.map(station => [station.code, station]));
+export const byCode = (code: string): Station | undefined => STATION_BY_CODE.get(code);
 
 /** Minimum similarity for a station to count as heard at all. */
 export const MIN_MATCH = 0.72;
@@ -28,24 +29,25 @@ interface PreparedAlias {
   words: number;
 }
 
-const PREPARED: PreparedAlias[] = STATIONS.flatMap((station) =>
+const PREPARED: PreparedAlias[] = stationData.stations.flatMap((station) =>
   [...new Set([station.name, ...station.aliases].map((a) => phonetic(normalize(a))))]
     .filter((text) => [...text].length >= 3)
     .map((text) => ({ station, text, words: text.split(" ").length })),
 );
 
-/** All 1–3 word windows of the utterance, phonetically folded. */
-function windows(tokens: string[]): string[] {
-  const out: string[] = [];
-  for (let size = 1; size <= 3; size++) {
-    for (let i = 0; i + size <= tokens.length; i++) {
-      const slice = tokens.slice(i, i + size);
-      if (size === 1 && NOT_A_STATION.has(slice[0])) continue;
-      out.push(phonetic(slice.join(" ")));
-    }
-  }
-  return out;
+// Exact lookup scales with the phrase length rather than comparing every
+// imported station using edit distance. Keep fuzzy matching for curated aliases.
+const DIRECTORY_NAMES = new Map<string, string[]>();
+let longestName = 3;
+for (const station of stationData.directory) {
+  const name = normalize(station.name);
+  if (!name) continue;
+  longestName = Math.max(longestName, name.split(" ").length);
+  const codes = DIRECTORY_NAMES.get(name) ?? [];
+  codes.push(station.code);
+  DIRECTORY_NAMES.set(name, codes);
 }
+const CURATED_CODES = new Set(stationData.stations.map(s => s.code));
 
 /** Joins letter-by-letter spelling ("p n b e") into one token so station codes can be spoken. */
 function joinSpelledLetters(tokens: string[]): string[] {
@@ -70,28 +72,43 @@ function joinSpelledLetters(tokens: string[]): string[] {
 export function matchStations(text: string, opts: { excludeOrigin?: boolean } = {}): StationCandidate[] {
   const tokens = joinSpelledLetters(tokenize(text));
   if (!tokens.length) return [];
-  const grams = windows(tokens);
+  const grams: { text: string; words: number }[] = [];
+  const exact: { code: string; score: number }[] = [];
+  for (let size = 1; size <= Math.min(tokens.length, longestName); size++) {
+    for (let i = 0; i + size <= tokens.length; i++) {
+      const name = tokens.slice(i, i + size).join(" ");
+      if (size === 1 && NOT_A_STATION.has(name)) continue;
+      if (size <= 3) grams.push({ text: phonetic(name), words: size });
+      for (const code of DIRECTORY_NAMES.get(name) ?? []) {
+        exact.push({ code, score: 1 + 0.06 * (size - 1) });
+      }
+    }
+  }
   const best = new Map<string, number>();
 
   const bump = (code: string, score: number) => {
     if (score > (best.get(code) ?? 0)) best.set(code, score);
   };
 
+  for (const { code, score } of exact) bump(code, score);
   for (const alias of PREPARED) {
     for (const g of grams) {
-      const gWords = g.split(" ").length;
-      if (Math.abs(gWords - alias.words) > 0) continue;
-      const sim = similarity(g, alias.text);
+      if (g.words !== alias.words) continue;
+      const sim = similarity(g.text, alias.text);
       // A clear multi-word match ("patna junction") beats a shorter shared alias ("patna").
       bump(alias.station.code, sim >= 0.9 ? sim + 0.06 * (alias.words - 1) : sim);
     }
   }
 
-  // Station codes spoken or typed directly, e.g. "PNBE".
-  for (const t of tokens) {
-    if (t.length < 3 || NOT_A_STATION.has(t)) continue;
-    const st = STATIONS.find((s) => s.code.toLowerCase() === t);
-    if (st) bump(st.code, 1);
+  // A standalone code is explicit, including short codes such as SC.
+  // In a sentence, only accept curated codes to avoid mistaking common words for codes.
+  const standalone = tokens.length === 1 ? byCode(tokens[0].toUpperCase()) : undefined;
+  if (standalone && !NOT_A_STATION.has(tokens[0]) && !(opts.excludeOrigin && standalone.code === ORIGIN.code)) {
+    return [{ station: standalone, score: 1 }];
+  }
+  for (const token of tokens) {
+    const code = token.toUpperCase();
+    if (token.length >= 3 && CURATED_CODES.has(code) && !NOT_A_STATION.has(token)) bump(code, 1);
   }
 
   return [...best.entries()]

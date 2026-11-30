@@ -56,3 +56,7 @@ describe("decideStation", () => {
     expect(decideStation(matchStations("hello", { excludeOrigin: true })).kind).toBe("none");
   });
 });
+
+it.each(["two adults to Ajmer JN", "a i i"])("finds imported Ajmer from %s", (text) => {
+  expect(matchStations(text, { excludeOrigin: true })[0]?.station.code).toBe("AII");
+});

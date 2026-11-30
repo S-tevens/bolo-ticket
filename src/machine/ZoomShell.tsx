@@ -150,7 +150,7 @@ export default function ZoomShell() {
               <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
                 Tap the <b>screen</b> or the <b>mic</b> to start · स्क्रीन या माइक छुएँ
                 <span className="block text-xs sm:text-sm text-slate-600 mt-0.5">
-                  <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
+                  <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/try" className="underline">Try a sample booking</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
                   <Link to="/admin" className="underline">Admin</Link>
                 </span>
               </p>

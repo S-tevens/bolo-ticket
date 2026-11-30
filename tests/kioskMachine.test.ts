@@ -176,3 +176,12 @@ describe("ticket issue", () => {
     expect(r.state.ticketSig).toBeNull();
   });
 });
+
+it("supports the exact English journey and correction in the walkthrough", () => {
+  const first = run([{ type: "start" }, say("Two adults to Patna, General, today.")], initialState("en"));
+  expect(first.state.pending).toBe("which");
+  const revised = run([say("Patliputra Junction."), say("Actually, one adult and one child, tomorrow.")], first.state);
+  expect(revised.state.screen).toBe("confirm");
+  expect(revised.state.order).toMatchObject({ dest: { code: "PPTA" }, adults: 1, children: 1, day: "tomorrow" });
+  expect(revised.metrics).toContain("correction");
+});

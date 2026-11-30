@@ -48,6 +48,7 @@ The kiosk also runs without the API (just `npm run dev`). Tickets are then issue
 |---|---|
 | `/` | The ticket machine on a station platform, next to a yellow **स्केलर × विस्पर / SCALER × WISPR** station board. Tap its **screen** to zoom into the kiosk, or tap its **mic** to start speaking straight away. **View machine** zooms back out, and a printed ticket slides out of the tray. |
 | `/kiosk` | The kiosk on its own, full screen (also `/?kiosk`) |
+| `/try` | Guided walkthrough for a station clarification, journey correction and ticket verification, with a typed fallback. |
 | `/compare` | The same task as a manual form, timed against the last voice request, with a check that both produce identical ticket details |
 | `/admin` | Session metrics: language, turns, corrections, recognition failures, helper fallback, time to ticket, plus charts of the language mix and voice vs form time. Saved by the API in SQLite (counts and timings only; no audio or transcripts are stored). |
 | `/verify/:id` | What a ticket checker sees after scanning the QR code on a ticket: **✓ Genuine** with the journey details, or **✗ Not valid** for an unknown or altered ticket |

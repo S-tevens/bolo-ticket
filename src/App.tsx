@@ -4,6 +4,7 @@ import KioskPage from "./kiosk/KioskPage";
 import ZoomShell from "./machine/ZoomShell";
 import AdminPage from "./pages/AdminPage";
 import ComparePage from "./pages/ComparePage";
+import TryDemoPage from "./pages/TryDemoPage";
 import VerifyPage from "./pages/VerifyPage";
 
 function ScrollToTop() {
@@ -19,6 +20,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<ZoomShell />} />
         <Route path="/kiosk" element={<KioskPage />} />
+        <Route path="/try" element={<TryDemoPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/verify/:id" element={<VerifyPage />} />

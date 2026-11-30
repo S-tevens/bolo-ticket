@@ -43,7 +43,7 @@ export default function AdminPage() {
   }, []);
   const kiosk = all.filter((s) => s.mode === "voice");
   const assisted = kiosk.filter((s) => s.helperUsed);
-  const voice = kiosk.filter((s) => !s.helperUsed);
+  const voice = kiosk.filter((s) => !s.helperUsed && s.turns > 0);
   const tickets = voice.filter((s) => s.outcome === "ticket");
   const ttt = tickets.map(timeToTicket).filter((x): x is number => x !== undefined);
   const byLang = new Map<string, number>();
@@ -135,7 +135,7 @@ export default function AdminPage() {
               {[...all].reverse().map((s, i) => (
                 <tr key={s.uid ?? s.id} className="border-t border-slate-100">
                   <td className="px-3 py-2">{all.length - i}</td>
-                  <td className="px-3 py-2">{s.mode === "manual" ? "Manual form" : s.helperUsed ? "Assisted / typed" : "Voice only"}</td>
+                  <td className="px-3 py-2">{s.mode === "manual" ? "Manual form" : s.helperUsed ? "Assisted / typed" : s.turns > 0 ? "Speech, no typing" : "No speech recorded"}</td>
                   <td className="px-3 py-2">{s.langsUsed.map(langName).join(", ")}</td>
                   <td className="px-3 py-2">{s.turns}</td>
                   <td className="px-3 py-2">{s.taps}</td>

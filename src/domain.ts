@@ -1,3 +1,4 @@
+import { indiaTimeOfDay, journeyCalendarDate } from "./shared/journeyTime";
 import { computeFare, type Fare } from "./shared/fare";
 import fares from "./data/fares.json";
 import trainData from "./data/trains.json";
@@ -16,7 +17,7 @@ const hour = (hhmm: string) => Number(hhmm.split(":")[0]);
 export function trainsFor(destCode: string | undefined, timePref?: TimePref, day: TravelDay = "today", now = new Date()): Train[] {
   if (!destCode) return [];
   const all = TRAINS.filter((t) => t.stops.includes(destCode)).sort((a, b) => a.departs.localeCompare(b.departs));
-  const nowStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const nowStr = indiaTimeOfDay(now);
   let list = all;
   if (timePref === "tonight") list = all.filter((t) => hour(t.departs) >= 18);
   else if (timePref === "morning") list = all.filter((t) => hour(t.departs) < 12);
@@ -25,13 +26,12 @@ export function trainsFor(destCode: string | undefined, timePref?: TimePref, day
 }
 
 export function formatDate(day: TravelDay, lang: Lang, now = new Date()): string {
-  const d = new Date(now);
-  if (day === "tomorrow") d.setDate(d.getDate() + 1);
+  const d = journeyCalendarDate(day, now);
   const locale = LANGS.find((l) => l.code === lang)?.bcp47 ?? "en-IN";
   try {
-    return d.toLocaleDateString(locale, { day: "numeric", month: "long" });
+    return d.toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   } catch {
-    return d.toLocaleDateString("en-IN", { day: "numeric", month: "long" });
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "UTC" });
   }
 }
 

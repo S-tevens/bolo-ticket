@@ -1,3 +1,4 @@
+import { indiaTimeOfDay, journeyCalendarDate } from "./shared/journeyTime";
 import { fareFor } from "./domain";
 import type { KioskState } from "./kiosk/kioskMachine";
 
@@ -15,16 +16,9 @@ export function amountWords(amount: number): string {
 
 /** Calendar dates follow the station's timezone, even on a judge's machine in another country. */
 export function ticketDates(day: "today" | "tomorrow", issuedAt: Date) {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric" }).formatToParts(issuedAt);
-  const part = (name: Intl.DateTimeFormatPartTypes) => Number(parts.find(p => p.type === name)?.value);
-  const date = new Date(Date.UTC(part("year"), part("month") - 1, part("day")));
-  const issuedDate = date.toLocaleDateString("en-GB", { timeZone: "UTC" });
-  if (day === "tomorrow") date.setUTCDate(date.getUTCDate() + 1);
-  return {
-    issuedDate,
-    journeyDate: date.toLocaleDateString("en-GB", { timeZone: "UTC" }),
-    issuedTime: issuedAt.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }),
-  };
+  const date = (value: "today" | "tomorrow") =>
+    journeyCalendarDate(value, issuedAt).toLocaleDateString("en-GB", { timeZone: "UTC" });
+  return { issuedDate: date("today"), journeyDate: date(day), issuedTime: indiaTimeOfDay(issuedAt) };
 }
 
 export function ticketDetails(state: KioskState, issuedAt: Date) {

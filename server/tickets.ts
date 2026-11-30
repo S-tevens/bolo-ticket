@@ -1,3 +1,4 @@
+import { journeyCalendarDate } from "../src/shared/journeyTime.ts";
 // Ticket issuing and verification. The server is the authority on fare, booking ID and signature,
 // so a ticket's QR code can be checked later and a tampered ticket is rejected.
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
@@ -68,9 +69,7 @@ export function validateRequest(body: unknown): TicketRequest {
 
 /** Journey date in India Standard Time, as YYYY-MM-DD. */
 export function travelDate(day: "today" | "tomorrow", now = new Date()): string {
-  const ist = new Date(now.getTime() + 5.5 * 3600_000);
-  if (day === "tomorrow") ist.setUTCDate(ist.getUTCDate() + 1);
-  return ist.toISOString().slice(0, 10);
+  return journeyCalendarDate(day, now).toISOString().slice(0, 10);
 }
 
 const ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I, so it reads aloud clearly

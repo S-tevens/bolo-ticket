@@ -583,25 +583,31 @@ button { touch-action: manipulation; }
   .station-night .station-guide { margin-inline: auto; }
 }
 
-/* Illustrated passengers stand along the foreground edge of the platform. */
+/* The line approaches the machine from the foreground. Keep all art outside
+   the pointer flow and put the booking buttons above it on compact desktops. */
+.station-night .station-intro { position: relative; z-index: 2; }
 .platform-queue {
-  position: relative;
-  flex: none;
-  width: min(100%, 72rem);
-  margin: -18px auto 0;
-  aspect-ratio: 7.5;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent, #000 23%, #000 92%, transparent);
-}
-.platform-queue img {
   position: absolute;
-  bottom: -6%;
-  width: 100%;
+  z-index: 1;
+  left: -25%;
+  bottom: -9px;
+  width: 106%;
+  max-width: none;
   height: auto;
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  pointer-events: none;
+  filter: drop-shadow(0 10px 7px #060d1c88);
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  .platform-queue { left: -6%; width: 94%; }
 }
 @media (max-width: 680px) {
-  .platform-queue { margin-top: 0; aspect-ratio: 5.8; }
-  .platform-queue img { width: 130%; max-width: none; left: -15%; }
+  .station-night .station-scene { flex-direction: column; align-items: center; }
+  .platform-queue {
+    position: relative;
+    align-self: flex-start;
+    left: auto;
+    bottom: auto;
+    margin-top: -88px;
+    width: min(87%, 310px);
+  }
 }

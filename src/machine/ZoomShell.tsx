@@ -133,11 +133,8 @@ export default function ZoomShell() {
 
               <div className="station-scene flex items-end justify-center">
                 <FitBox id="home-machine" className="home-machine-fit"><MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={hint} /></FitBox>
+                <img className="platform-queue" src="/images/station-ticket-queue.png" alt="" aria-hidden="true" width="1774" height="887" decoding="async" />
               </div>
-            </div>
-
-            <div className="platform-queue" aria-hidden="true">
-              <img src="/images/platform-passengers.png" alt="" width="2528" height="390" decoding="async" />
             </div>
 
             {/* Platform floor, then the safety line, tactile strip, edge and track */}

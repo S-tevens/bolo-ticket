@@ -92,7 +92,7 @@ export default function ZoomShell() {
     <>
       {showMachine && (
         <div
-          className={`station-bg fixed inset-0 ${animating ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"}`}
+          className={`station-bg station-night fixed inset-0 ${animating ? "overflow-hidden" : "overflow-y-auto overflow-x-hidden"}`}
           style={{ scrollbarGutter: "stable" }}
         >
           <div ref={contentRef} className={`relative min-h-full flex flex-col ${animating ? "will-change-transform scene-animating" : ""}`} style={style}>
@@ -124,11 +124,11 @@ export default function ZoomShell() {
                     <img src="/images/scaler-wisper-railway-sign.png" alt="Scaler × Wisper hackathon railway sign" width="1122" height="1402" fetchPriority="high" />
                   </div>
                 </figure>
-                <h1>A ticket starts <br />with a conversation.</h1>
+                <h1>A ticket starts <br />with a <em>conversation.</em></h1>
                 <p>Speak in your language, check the journey, and collect your demo ticket.</p>
-                <div className="home-actions"><button className="station-start" onClick={() => zoomIn(true)}>Start your ticket<small lang="hi">शुरू करें</small></button>
+                <div className="home-actions"><button className="station-start" onClick={() => zoomIn(true)}><span>Start your ticket <span aria-hidden="true">→</span></span><small lang="hi">शुरू करें</small></button>
                   <button className="home-touch" onClick={() => zoomIn(false)}>Use touch or type · टाइप करें</button></div>
-                <span className="station-caption">6 languages · No station codes needed</span>
+                <Link className="station-caption station-guide" to="/try">Follow a guided booking <span aria-hidden="true">↗</span></Link>
               </div>
 
               <div className="station-scene flex items-end justify-center">
@@ -140,7 +140,7 @@ export default function ZoomShell() {
             <div className="platform-floor shrink-0 flex flex-col">
               <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
                 <span className="block text-sm text-slate-700">
-                  <Link to="/try" className="underline">Guided demo</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
+                  <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
                   <Link to="/admin" className="underline">Demo evidence</Link>
                 </span>
               </p>

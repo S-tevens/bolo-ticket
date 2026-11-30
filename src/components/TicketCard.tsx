@@ -14,7 +14,7 @@ export function TicketCard({ state }: { state: KioskState }) {
   const [qr, setQr] = useState("");
   useEffect(() => {
     if (!verifyUrl) return setQr("");
-    QRCode.toDataURL(verifyUrl, { margin: 1, width: 160, color: { dark: "#3e3a4d", light: "#f6f4ec" } })
+    QRCode.toDataURL(verifyUrl, { margin: 4, width: 240, color: { dark: "#22263a", light: "#fffdf8" } })
       .then(setQr)
       .catch(() => setQr(""));
   }, [verifyUrl]);
@@ -30,7 +30,7 @@ export function TicketCard({ state }: { state: KioskState }) {
           <header className="paper-ticket-header">
             <div className="ticket-happy"><span lang="hi">शुभ यात्रा</span><strong>HAPPY JOURNEY</strong></div>
             <span className="ticket-brand-seal" aria-hidden="true"><TrainIcon className="w-7 h-7" /></span>
-            <div className="ticket-serial"><small>BOLO TICKET</small><strong>{ticketNo}</strong></div>
+            <div className="ticket-serial"><small>BOLO · DEMO</small><strong>{ticketNo}</strong></div>
           </header>
           <div className="ticket-ink">
             <div className="ticket-watermark" aria-hidden="true">DEMO</div>
@@ -61,7 +61,7 @@ export function TicketCard({ state }: { state: KioskState }) {
           </div>
           <div className="paper-ticket-warning">{t("ui.demoNotice", lang)}<span>DEMO · NOT VALID FOR TRAVEL</span></div>
         </div>
-        <span className="ticket-margin-text" aria-hidden="true">BOLO TICKET · SOUVENIR COPY</span>
+        <span className="ticket-margin-text" aria-hidden="true">BOLO TICKET · SAMPLE</span>
       </div>
     </div>
   );

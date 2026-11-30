@@ -136,6 +136,10 @@ export default function ZoomShell() {
               </div>
             </div>
 
+            <div className="platform-queue" aria-hidden="true">
+              <img src="/images/platform-passengers.png" alt="" width="2528" height="390" decoding="async" />
+            </div>
+
             {/* Platform floor, then the safety line, tactile strip, edge and track */}
             <div className="platform-floor shrink-0 flex flex-col">
               <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>

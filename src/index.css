@@ -582,3 +582,26 @@ button { touch-action: manipulation; }
 @media (max-width: 680px) {
   .station-night .station-guide { margin-inline: auto; }
 }
+
+/* Illustrated passengers stand along the foreground edge of the platform. */
+.platform-queue {
+  position: relative;
+  flex: none;
+  width: min(100%, 72rem);
+  margin: -18px auto 0;
+  aspect-ratio: 7.5;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 23%, #000 92%, transparent);
+}
+.platform-queue img {
+  position: absolute;
+  bottom: -6%;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+@media (max-width: 680px) {
+  .platform-queue { margin-top: 0; aspect-ratio: 5.8; }
+  .platform-queue img { width: 130%; max-width: none; left: -15%; }
+}

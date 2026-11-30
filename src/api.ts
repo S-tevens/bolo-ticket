@@ -4,6 +4,9 @@ import type { Lang, TravelDay } from "./types";
 
 async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 4000): Promise<T | null> {
   const controller = new AbortController();
+  const cancel = () => controller.abort();
+  init.signal?.addEventListener("abort", cancel, { once: true });
+  if (init.signal?.aborted) controller.abort();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(path, {
@@ -17,6 +20,7 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 4000): 
   } catch {
     return null;
   } finally {
+    init.signal?.removeEventListener("abort", cancel);
     window.clearTimeout(timer);
   }
 }
@@ -66,10 +70,9 @@ export const api = {
     }
   },
 
-  transcribe: (audio: string, lang: Lang) =>
-    call<{ text: string; detectedLanguage?: string }>("/api/transcribe", { method: "POST", body: JSON.stringify({ audio, lang }) }, 15000),
+  transcribe: (audio: string, lang: Lang, signal?: AbortSignal) =>
+    call<{ text: string; detectedLanguage?: string }>("/api/transcribe", { method: "POST", body: JSON.stringify({ audio, lang }), signal }, 15000),
 
   saveSession: (id: string, data: unknown) => call<object>(`/api/metrics/sessions/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(data) }, 3000),
   sessions: <T,>() => call<T[]>("/api/metrics/sessions", {}, 3000),
-  clearSessions: () => call<object>("/api/metrics/sessions", { method: "DELETE" }, 3000),
 };

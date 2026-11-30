@@ -163,10 +163,11 @@ describe("ticket issue", () => {
   it("uses the API's booking ID and signature when given", () => {
     const s = atPayment();
     expect(s.screen).toBe("payment");
-    const r = step(s, { type: "paid", ticket: { id: "BT-ABCDEFGH", sig: "sig123" } });
+    const r = step(s, { type: "paid", ticket: { id: "BT-ABCDEFGH", sig: "sig123", travelDate: "2026-12-01", issuedAt: "2026-11-30T18:00:00Z", fare: { total: 100, perAdult: 50, perChild: 25 } } });
     expect(r.state.screen).toBe("ticket");
     expect(r.state.ticketNo).toBe("BT-ABCDEFGH");
     expect(r.state.ticketSig).toBe("sig123");
+    expect(r.state.issuedTicket?.fare.total).toBe(100);
   });
 
   it("falls back to an offline demo number without the API", () => {

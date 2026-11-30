@@ -126,7 +126,7 @@ export const metrics = {
     current = null;
     dirty.clear();
     emit();
-    void api.clearSessions();
+    // Clear this view only. Public visitors cannot erase saved evidence.
   },
 
   /**

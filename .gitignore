@@ -5,3 +5,6 @@ dist
 .claude
 *.tsbuildinfo
 data/
+
+# Local artifact previews
+tmp/

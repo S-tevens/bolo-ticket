@@ -53,12 +53,13 @@ export function MicButton({
 }) {
   const listening = mode === "listening";
   const speaking = mode === "speaking";
+  const processing = mode === "processing";
   return (
     <div className={`voice-control ${listening ? "voice-listening" : speaking ? "voice-speaking" : issue ? "voice-error" : "voice-ready"} flex items-center ${compact ? "flex-row gap-4" : "flex-col gap-3"}`}>
       <button
         onClick={onPress}
         disabled={disabled}
-        aria-label={t(disabled ? "ui.typeInstead" : listening ? "ui.stopListening" : speaking ? "ui.interrupt" : issue ? "ui.retry" : "ui.tapToSpeak", lang)}
+        aria-label={t(processing ? "ui.interrupt" : disabled ? "ui.typeInstead" : listening ? "ui.stopListening" : speaking ? "ui.interrupt" : issue ? "ui.retry" : "ui.tapToSpeak", lang)}
         aria-pressed={listening}
         className={`relative ${compact ? "w-16 h-16 shrink-0" : "w-24 h-24 sm:w-28 sm:h-28"} rounded-full grid place-items-center shadow-md transition focus:outline-none focus-visible:ring-8 focus-visible:ring-saffron-500/50 disabled:opacity-40 ${
           listening ? "bg-emerald-700 text-white" : speaking ? "bg-rail-800 text-white" : "bg-saffron-500 text-rail-900 hover:bg-saffron-600"
@@ -81,8 +82,8 @@ export function MicButton({
         </span>
       </button>
       <div className={`${compact ? "text-lg text-left" : "text-xl text-center"} font-bold`} aria-live="polite">
-        <span className="voice-state">{t(disabled ? "ui.typeInstead" : listening ? "ui.stopListening" : speaking ? "ui.interrupt" : issue ? "ui.micError" : "ui.ready", lang)}</span>
-        <Bi k={disabled ? "ui.typeInstead" : listening ? "ui.listening" : speaking ? "ui.speaking" : issue ? "ui.retry" : "ui.tapToSpeak"} lang={lang} className={compact ? "items-start" : "items-center"} />
+        <span className="voice-state">{t(processing ? "ui.processing" : disabled ? "ui.typeInstead" : listening ? "ui.stopListening" : speaking ? "ui.interrupt" : issue ? "ui.micError" : "ui.ready", lang)}</span>
+        <Bi k={processing ? "ui.interrupt" : disabled ? "ui.typeInstead" : listening ? "ui.listening" : speaking ? "ui.speaking" : issue ? "ui.retry" : "ui.tapToSpeak"} lang={lang} className={compact ? "items-start" : "items-center"} />
       </div>
     </div>
   );

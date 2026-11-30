@@ -9,7 +9,7 @@ import { speech, type RecognitionError } from "../speech/speechService";
 import type { Lang } from "../types";
 import { initialState, step, type KioskEvent, type KioskState, type PayMethod } from "./kioskMachine";
 
-export type VoiceMode = "idle" | "listening" | "speaking";
+export type VoiceMode = "idle" | "listening" | "processing" | "speaking";
 
 /** One line of the on-screen conversation log. Kept in memory only, never stored or sent anywhere. */
 export interface Turn {
@@ -51,6 +51,11 @@ export function useKiosk() {
   micIssueRef.current = micIssue;
   const [turns, setTurns] = useState<Turn[]>([]);
   const turnId = useRef(0);
+  useEffect(() => () => {
+    speakToken.current++;
+    speech.cancelListening();
+    speech.stopSpeaking();
+  }, []);
   const [, setVoicesVersion] = useState(0);
   useEffect(() => speech.onVoicesChanged(() => setVoicesVersion((v) => v + 1)), []);
   // The listening engine can change (Wispr switched on at startup, or back to the browser after failures).
@@ -85,6 +90,7 @@ export function useKiosk() {
       opts.listenAfter ??
       (autoRef.current && r.listen && missesRef.current < MAX_AUTO_MISSES && !micIssueRef.current && speech.canRecognize());
     if (!r.say.length) return;
+    speech.cancelListening();
     const token = ++speakToken.current;
     setMode("speaking");
     await speech.speak(r.say.join(" "), r.state.lang);
@@ -104,8 +110,9 @@ export function useKiosk() {
     setMode("listening");
     earcon("start");
     speech.listen(ref.current.lang, {
-      onInterim: setInterim,
+      onInterim: (text) => { setInterim(text); if (text === "…") setMode("processing"); },
       onResult: (r) => {
+        setMode("idle");
         missesRef.current = 0;
         // Use a lower-ranked guess when it's clearly more useful ("patliputra" over "pat lee putra").
         const text = bestTranscript(r.text, r.alternatives);
@@ -117,11 +124,15 @@ export function useKiosk() {
           missesRef.current += 1;
           void dispatch({ type: "noSpeech" });
         }
-        else if (err !== "aborted") setMicIssue(err);
+        else if (err !== "aborted") {
+          micIssueRef.current = err;
+          setMicIssue(err);
+          setMode("idle");
+        }
       },
       onEnd: () => {
         earcon("end");
-        setMode((m) => (m === "listening" ? "idle" : m));
+        setMode((m) => (m === "listening" || m === "processing" ? "idle" : m));
       },
     });
   }, [dispatch]);
@@ -129,6 +140,7 @@ export function useKiosk() {
 
   /** Push-to-talk. On the welcome screen the press also starts a session and plays the greeting. */
   const micTap = useCallback(() => {
+    if (mode === "processing") { speech.cancelListening(); setMode("idle"); return; }
     if (mode === "listening") {
       speech.stopListening();
       return;
@@ -144,6 +156,9 @@ export function useKiosk() {
   const helperSubmit = useCallback(
     (text: string) => {
       if (!text.trim()) return;
+      speech.cancelListening();
+      speakToken.current++;
+      speech.stopSpeaking();
       beginSession();
       if (ref.current.screen === "welcome") {
         ref.current = step(ref.current, { type: "start" }).state;
@@ -158,7 +173,7 @@ export function useKiosk() {
   const tapEvent = useCallback(
     (e: KioskEvent) => {
       beginSession();
-      speech.stopListening();
+      speech.cancelListening();
       void dispatch(e);
     },
     [dispatch],
@@ -174,7 +189,7 @@ export function useKiosk() {
     issuingRef.current = true;
     setIssuing(true);
     beginSession();
-    speech.stopListening();
+    speech.cancelListening();
     const issued = await api.issueTicket({
       dest: order.dest.code,
       adults: order.adults ?? 0,
@@ -186,7 +201,7 @@ export function useKiosk() {
     issuingRef.current = false;
     setIssuing(false);
     if (ref.current.screen !== "payment") return; // cancelled while waiting
-    void dispatch({ type: "paid", ticket: issued ? { id: issued.id, sig: issued.sig } : undefined });
+    void dispatch({ type: "paid", ticket: issued ?? undefined });
   }, [dispatch]);
 
   // Silence handling: prompt once after silenceMs, then clear the session after resetMs more.
@@ -217,7 +232,7 @@ export function useKiosk() {
     autoStopped: autoListen && missesRef.current >= MAX_AUTO_MISSES,
     interim,
     micIssue,
-    clearMicIssue: () => setMicIssue(null),
+    clearMicIssue: () => { micIssueRef.current = null; setMicIssue(null); },
     voiceAvailable: speech.hasVoice(state.lang),
     /** Which speech-to-text engine is listening: the browser's, or Wispr via the API. */
     engine,
@@ -235,6 +250,7 @@ export function useKiosk() {
     issuing,
     cancel: () => tapEvent({ type: "cancel" }),
     newTicket: () => {
+      speech.cancelListening();
       speech.stopSpeaking();
       missesRef.current = 0;
       void dispatch({ type: "reset" });

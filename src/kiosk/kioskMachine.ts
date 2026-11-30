@@ -1,5 +1,6 @@
 // Pure dialogue logic for the kiosk: (state, event) -> (new state, lines to speak, metric events).
 // No browser APIs here, so the whole conversation can be unit-tested.
+import type { ServerTicket } from "../api";
 import stationInfo from "../data/stationInfo.json";
 import { fareFor, formatDate, newTicketNumber, trainsFor } from "../domain";
 import { localName, t, type PhraseKey, type Vars } from "../i18n/prompts";
@@ -27,6 +28,7 @@ export interface KioskState {
   ticketNo: string | null;
   /** Signature from the API for the ticket QR code; null when the ticket was issued offline. */
   ticketSig: string | null;
+  issuedTicket: ServerTicket | null;
   heard: string;
   kioskLine: string;
   helpAnswer: string | null;
@@ -42,7 +44,7 @@ export type KioskEvent =
   | { type: "confirmNo" }
   | { type: "choosePay"; method: PayMethod }
   /** Payment done. `ticket` comes from the API; without it (offline) a local demo number is used. */
-  | { type: "paid"; ticket?: { id: string; sig: string } }
+  | { type: "paid"; ticket?: ServerTicket }
   | { type: "setLang"; lang: Lang }
   | { type: "noSpeech" }
   | { type: "silence" }
@@ -79,6 +81,7 @@ export function initialState(lang: Lang = "hi"): KioskState {
     payMethod: null,
     ticketNo: null,
     ticketSig: null,
+    issuedTicket: null,
     heard: "",
     kioskLine: t("welcome", lang),
     helpAnswer: null,
@@ -430,6 +433,7 @@ export function step(prev: KioskState, e: KioskEvent): StepResult {
       s.screen = "ticket";
       s.ticketNo = e.ticket?.id ?? newTicketNumber();
       s.ticketSig = e.ticket?.sig ?? null;
+      s.issuedTicket = e.ticket ?? null;
       o.metrics.push("ticket");
       o.line("paid");
       const train = trainsFor(s.order.dest?.code, s.order.timePref, s.order.day)[0];

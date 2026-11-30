@@ -154,8 +154,14 @@ export default function AdminPage() {
           </table>
         </section>
 
+        <p className="text-sm text-slate-600">Public demo telemetry is unverified and may include developer or visitor trials. Export it before a controlled user study; keep participant notes separately.</p>
+        <button onClick={() => {
+          const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), evidence: "unverified prototype telemetry", sessions: all }, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob); const link = document.createElement("a");
+          link.href = url; link.download = "bolo-session-evidence.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }} className="self-start rounded-xl bg-rail-900 text-white px-4 py-3 font-semibold">Export session evidence</button>
         <button onClick={() => metrics.clear()} className="self-start rounded-xl border-2 border-red-600 text-red-700 px-4 py-2 font-semibold">
-          Reset metrics
+          Clear this view (saved sessions remain)
         </button>
       </main>
     </div>

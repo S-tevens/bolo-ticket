@@ -49,6 +49,14 @@ describe("API without Wispr", () => {
     expect(t.sig).toHaveLength(16);
   });
 
+  it("issues and verifies a ticket for an imported station", async () => {
+    const issue = await fetch(`${s.base}/api/tickets`, json({ ...goodTicket, dest: "AII" }));
+    expect(issue.status).toBe(201);
+    const ticket = await issue.json();
+    const check = await fetch(`${s.base}/api/tickets/${ticket.id}?s=${ticket.sig}`);
+    expect(await check.json()).toMatchObject({ status: "valid", ticket: { dest: { code: "AII" } } });
+  });
+
   it.each([
     [{ ...goodTicket, dest: "XXX" }, "unknown destination"],
     [{ ...goodTicket, dest: "MAS" }, "unknown destination"],

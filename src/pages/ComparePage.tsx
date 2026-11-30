@@ -14,6 +14,7 @@ export default function ComparePage() {
     [sessions],
   );
 
+  const [stationQuery, setStationQuery] = useState("");
   const [dest, setDest] = useState("");
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
@@ -30,6 +31,12 @@ export default function ComparePage() {
 
   const stations = useMemo(() => STATIONS.filter((s) => s.code !== ORIGIN.code).sort((a, b) => a.name.localeCompare(b.name)), []);
 
+  const query = stationQuery.trim().toLowerCase();
+  const matchingStations = stations.filter(s => !query || s.code.toLowerCase().includes(query) || s.name.toLowerCase().includes(query));
+  const visibleStations = matchingStations.slice(0, 50);
+  const selectedStation = stations.find(s => s.code === dest);
+  if (selectedStation && !visibleStations.some(s => s.code === dest)) visibleStations.unshift(selectedStation);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!dest || startedAt.current === null) return;
@@ -39,6 +46,7 @@ export default function ComparePage() {
 
   const restart = () => {
     setDest("");
+    setStationQuery("");
     setAdults(1);
     setChildren(0);
     setCls("GEN");
@@ -74,15 +82,20 @@ export default function ComparePage() {
           <p className="text-slate-500 mb-4">The timer starts at your first click or key press. From: {ORIGIN.name} ({ORIGIN.code}).</p>
           <form onSubmit={submit} onClickCapture={touch} onKeyDownCapture={touch} className="flex flex-col gap-4">
             <label>
+              <span className={label}>Search stations</span>
+              <input value={stationQuery} onChange={e => setStationQuery(e.target.value)} className={field} placeholder="Station name or code" />
+            </label>
+            <label>
               <span className={label}>Destination station</span>
               <select value={dest} onChange={(e) => setDest(e.target.value)} className={field} required>
-                <option value="">— Select a station ({stations.length}) —</option>
-                {stations.map((s) => (
+                <option value="">— Select a station ({matchingStations.length} matches) —</option>
+                {visibleStations.map((s) => (
                   <option key={s.code} value={s.code}>
-                    {s.name} ({s.code}), {s.state}
+                    {s.name} ({s.code}){s.state ? `, ${s.state}` : ""}
                   </option>
                 ))}
               </select>
+              {matchingStations.length > 50 && <small>Showing 50 results. Search by name or code to narrow them down.</small>}
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label>

@@ -33,7 +33,7 @@ export function ConfirmScreen({ k }: { k: Kiosk }) {
         <label htmlFor="ticket-change">{t(EDIT_LABELS[editing], lang)}<small>{t(EDIT_HINTS[editing], lang)}</small></label>
         <div className="edit-form-controls"><input autoFocus id="ticket-change" value={change} onChange={e => setChange(e.target.value)} required /><button type="submit">{t("ui.save", lang)}</button><button type="button" onClick={() => setEditing(null)}>{t("ui.cancelEdit", lang)}</button></div>
       </form>}
-      <Card>
+      <Card className="confirmation-details">
         <Row icon={<PersonIcon />} label="ui.people" field="passengers">{order.adults} {t("ui.adults", lang)} · {order.children} {t("ui.children", lang)}</Row>
         <Row icon={<CalendarIcon />} label="ui.date" field="date">{t(order.timePref === "tonight" ? "tonight" : order.day, lang)} · {formatDate(order.day, lang)}</Row>
         <Row icon={<TrainIcon />} label="ui.class">{t("classGEN", lang)}</Row>

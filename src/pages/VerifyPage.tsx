@@ -29,11 +29,11 @@ export default function VerifyPage() {
   }, [id, sig]);
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col">
+    <div className="secondary-page verification-page min-h-screen bg-slate-100 flex flex-col">
       <header className="bg-rail-900 text-white px-4 py-4">
         <div className="max-w-xl mx-auto flex items-center justify-between">
           <h1 className="text-xl font-extrabold">Bolo Ticket · Ticket check</h1>
-          <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold">DEMO</span>
+          <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold">SAMPLE</span>
         </div>
       </header>
       <main className="flex-1 w-full max-w-xl mx-auto p-4 flex flex-col gap-4">
@@ -60,8 +60,8 @@ export default function VerifyPage() {
           <>
             <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-6 text-center" role="status">
               <div className="text-5xl text-emerald-700" aria-hidden>✓</div>
-              <div className="text-3xl font-extrabold text-emerald-800">Genuine demo ticket</div>
-              <p className="mt-1 text-emerald-900">Issued by this Bolo Ticket system. Demo only, not valid for travel.</p>
+              <div className="text-3xl font-extrabold text-emerald-800">Verified sample ticket</div>
+              <p className="mt-1 text-emerald-900">Issued by this Bolo Ticket system. Sample only. Not valid for travel.</p>
             </div>
             <dl className="rounded-2xl bg-white p-5 grid grid-cols-2 gap-4">
               {[
@@ -70,8 +70,8 @@ export default function VerifyPage() {
                 ["Journey date", fmtDate(state.result.ticket.travelDate)],
                 ["Passengers", `${state.result.ticket.adults} adult · ${state.result.ticket.children} child`],
                 ["Class", state.result.ticket.cls === "GEN" ? "General (unreserved)" : state.result.ticket.cls],
-                ["Fare (demo)", `₹${state.result.ticket.fare.total.toLocaleString("en-IN")}`],
-                ["Paid by", `Demo ${state.result.ticket.payMethod.toUpperCase()}`],
+                ["Fare (sample)", `₹${state.result.ticket.fare.total.toLocaleString("en-IN")}`],
+                ["Paid by", `Simulated ${state.result.ticket.payMethod.toUpperCase()}`],
                 ["Issued", new Date(state.result.ticket.issuedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " IST"],
               ].map(([label, value]) => (
                 <div key={label}>

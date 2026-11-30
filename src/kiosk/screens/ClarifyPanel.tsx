@@ -68,7 +68,7 @@ function CountPad({ k }: { k: Kiosk }) {
 
 function Stepper({ label, value, onChange, max, child, lang }: { lang: import("../../types").Lang; label: React.ReactNode; value: number; onChange: (v: number) => void; max: number; child?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-2">
+    <div className="passenger-stepper flex items-center justify-between gap-3 py-2">
       <div className="flex items-center gap-2 text-2xl font-bold">
         <PersonIcon child={child} className="w-9 h-9" /> {label}
       </div>
@@ -89,7 +89,7 @@ function SplitPicker({ k, total }: { k: Kiosk; total: number }) {
     setChildren(0);
   }, [total]);
   return (
-    <Card>
+    <Card className="passenger-picker">
       <Stepper lang={k.state.lang} label={<Bi k="ui.adults" lang={k.state.lang} />} value={adults} onChange={setAdults} max={10} />
       <Stepper lang={k.state.lang} label={<Bi k="ui.children" lang={k.state.lang} />} value={children} onChange={setChildren} max={10} child />
       <BigButton onClick={() => k.setCounts(adults, children)} className="w-full mt-3" tone="primary">

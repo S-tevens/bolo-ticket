@@ -36,5 +36,5 @@ export function formatDate(day: TravelDay, lang: Lang, now = new Date()): string
 }
 
 export function newTicketNumber(): string {
-  return "DEMO-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+  return "SAMPLE-" + Math.random().toString(36).slice(2, 8).toUpperCase();
 }

@@ -72,7 +72,7 @@ export function TicketTray({ ticket }: { ticket?: string | null }) {
         <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 h-2 rounded-full bg-slate-900" />
         {ticket && (
           <div className="ticket-out absolute left-1/2 top-1/2 -translate-x-1/2 w-[70%] rounded-sm bg-white border border-slate-300 shadow-md px-2 py-1 text-[clamp(6px,1.6vw,9px)] leading-tight text-slate-700">
-            <div className="font-bold text-red-600">DEMO TICKET</div>
+            <div className="font-bold text-red-600">SAMPLE TICKET</div>
             <div className="font-mono">{ticket}</div>
           </div>
         )}

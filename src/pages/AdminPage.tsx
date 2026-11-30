@@ -55,8 +55,8 @@ export default function AdminPage() {
   const tiles = [
     ["Voice-only sessions", String(voice.length)],
     ["Assisted / typed sessions", String(assisted.length)],
-    ["Demo tickets · all input routes", String(kiosk.filter(s => s.outcome === "ticket").length)],
-    ["Demo tickets · voice only", String(tickets.length)],
+    ["Sample tickets · all input routes", String(kiosk.filter(s => s.outcome === "ticket").length)],
+    ["Sample tickets · voice only", String(tickets.length)],
     ["Median time · voice only", fmtSeconds(median(ttt))],
     ["Voice-only completion", voice.length ? `${Math.round((tickets.length / voice.length) * 100)}%` : "—"],
     ["Corrections · voice only", String(voice.reduce((n, s) => n + s.corrections, 0))],
@@ -64,10 +64,10 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="secondary-page evidence-page min-h-screen bg-slate-100">
       <header className="bg-rail-900 text-white px-4 py-4">
         <div className="max-w-5xl mx-auto flex flex-wrap gap-3 items-center justify-between">
-          <h1 className="text-2xl font-extrabold">Bolo Ticket · Demo evidence</h1>
+          <h1 className="text-2xl font-extrabold">Bolo Ticket · Booking evidence</h1>
           <nav className="flex gap-4 text-white/90 underline">
             <Link to="/">Kiosk</Link>
             <Link to="/compare">Voice vs form</Link>
@@ -92,7 +92,9 @@ export default function AdminPage() {
         </section>
 
         {(byLang.size > 0 || voiceConfirm !== undefined || formConfirm !== undefined) && (
-          <section className="grid md:grid-cols-2 gap-3">
+          <details className="evidence-disclosure">
+            <summary>Language and timing breakdown</summary>
+            <section className="grid md:grid-cols-2 gap-3">
             {byLang.size > 0 && (
               <div className="bg-white rounded-2xl shadow-sm p-4">
                 <h2 className="font-bold mb-3">Sessions by language</h2>
@@ -112,10 +114,13 @@ export default function AdminPage() {
                 />
               </div>
             )}
-          </section>
+            </section>
+          </details>
         )}
 
-        <section className="bg-white rounded-2xl shadow-sm overflow-x-auto">
+        <details className="evidence-disclosure">
+          <summary>Session details ({all.length})</summary>
+          <section className="evidence-table bg-white rounded-2xl shadow-sm overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
@@ -152,9 +157,10 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
-        </section>
+          </section>
+        </details>
 
-        <p className="text-sm text-slate-600">Public demo telemetry is unverified and may include developer or visitor trials. Export it before a controlled user study; keep participant notes separately.</p>
+        <p className="text-sm text-slate-600">Public prototype telemetry is unverified and may include developer or visitor trials. Export it before a controlled user study; keep participant notes separately.</p>
         <button onClick={() => {
           const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), evidence: "unverified prototype telemetry", sessions: all }, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob); const link = document.createElement("a");

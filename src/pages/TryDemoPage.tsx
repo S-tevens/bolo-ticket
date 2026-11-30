@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export default function TryDemoPage() {
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-10 text-rail-900">
+    <main className="secondary-page guide-page min-h-screen bg-slate-100 px-4 py-10 text-rail-900">
       <div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow-sm sm:p-10">
         <h1 className="text-3xl font-extrabold">Try a booking with Bolo Ticket</h1>
         <p className="mt-3 text-lg">See how the kiosk resolves a station name and lets you change your journey before payment.</p>
@@ -15,7 +15,7 @@ export default function TryDemoPage() {
         </ol>
         <p className="mt-6 text-lg">From Chennai Central, you can also try New Delhi, Mumbai CSMT, Howrah Junction, Bengaluru City or Vijayawada Junction.</p>
         <p className="mt-6 rounded-xl bg-amber-50 p-4">If the mic is unavailable, choose <strong>Type instead</strong> and enter the same phrases. This uses the same booking flow and is recorded as assisted input.</p>
-        <p className="mt-4 text-sm text-slate-600">Demo fares and payments only. Tickets are not valid for travel.</p>
+        <p className="mt-4 text-sm text-slate-600">Fares and payments are simulated. Tickets are not valid for travel.</p>
       </div>
     </main>
   );

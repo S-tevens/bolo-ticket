@@ -13,7 +13,7 @@ export function PaymentScreen({ k }: { k: Kiosk }) {
   const [qr, setQr] = useState<string>("");
 
   useEffect(() => {
-    QRCode.toDataURL(`BOLO-TICKET DEMO — NOT A PAYMENT REQUEST — amount ${fare.total}`, { margin: 1, width: 280 })
+    QRCode.toDataURL(`BOLO-TICKET SAMPLE — NOT A PAYMENT REQUEST — amount ${fare.total}`, { margin: 1, width: 280 })
       .then(setQr)
       .catch(() => setQr(""));
   }, [fare.total]);
@@ -23,7 +23,7 @@ export function PaymentScreen({ k }: { k: Kiosk }) {
       <Card className="text-center">
         <span className="payment-status">{t("ui.demoPayment", lang)}</span>
         <div className="text-lg text-slate-500"><Bi k="ui.fare" lang={lang} className="items-center" /></div>
-        <div className="text-6xl font-extrabold text-rail-900 my-2">₹{fare.total}</div>
+        <div className="payment-fare text-6xl font-extrabold text-rail-900 my-2">₹{fare.total}</div>
         <p className="text-sm text-slate-600">{t("ui.noCharge", lang)}</p>
       </Card>
 
@@ -40,7 +40,7 @@ export function PaymentScreen({ k }: { k: Kiosk }) {
       {payMethod === "upi" && (
         <Card className="flex flex-col items-center gap-2">
           {!qr && <p className="text-sm text-slate-600">{t("ui.sampleQr", lang)}</p>}
-          {qr && <img src={qr} alt={t("ui.sampleQr", lang)} className="w-56 h-56 opacity-90" />}
+          {qr && <img src={qr} alt={t("ui.sampleQr", lang)} className="payment-qr w-56 h-56 opacity-90" />}
           <span className="text-sm font-bold uppercase tracking-wide text-red-700 bg-red-50 rounded px-3 py-1">
             {t("ui.sampleQr", lang)}
           </span>

@@ -110,27 +110,12 @@ html.large-text { font-size: 118%; }
 .floor-shadow { background: radial-gradient(closest-side, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0)); }
 /* Pause the small decorative loops while the camera zooms, so the GPU only has the zoom to draw. */
 .scene-animating * { animation-play-state: paused !important; }
-/* Idle hint: the screen calls for attention, a hand taps it. */
-@keyframes screenCall {
-  0%, 100% { box-shadow: 0 0 0 3px #f59e0b, 0 0 18px 4px rgba(245, 158, 11, 0.5); }
-  50% { box-shadow: 0 0 0 7px #f59e0b, 0 0 42px 14px rgba(245, 158, 11, 0.7); }
-}
-.screen-call { animation: screenCall 1.3s ease-in-out infinite; }
-@keyframes tapHand {
-  0%, 100% { transform: translateY(0) scale(1); }
-  45% { transform: translateY(-10%) scale(1.04); }
-  60% { transform: translateY(8%) scale(0.94); }
-}
-.tap-hand { display: inline-block; animation: tapHand 1.3s ease-in-out infinite; }
 .mic-glow { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 0 22px 6px rgba(245, 158, 11, 0.45); }
 .screen-glare {
   background: linear-gradient(125deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 38%);
 }
 .mini-screen { transition: box-shadow 0.2s ease; }
 .mini-screen:hover { box-shadow: 0 0 0 4px #f59e0b, 0 0 24px 4px rgba(245, 158, 11, 0.45); }
-
-@keyframes hint { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-.tap-hint { animation: hint 1.6s ease-in-out infinite; }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .zoom-fade-in { animation: fadeIn 0.25s ease-out; }
@@ -142,8 +127,7 @@ html.large-text { font-size: 118%; }
 .ticket-out { animation: ticketOut 1.2s 0.4s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mic-ring, .wave span, .pop, .tap-hint, .zoom-fade-in, .ticket-out, .led-pulse, .screen-call, .tap-hand { animation: none; }
-  .screen-call { box-shadow: 0 0 0 5px #f59e0b; }
+  .mic-ring, .wave span, .pop, .zoom-fade-in, .ticket-out, .led-pulse { animation: none; }
 }
 
 /* Print only the ticket. */
@@ -385,39 +369,38 @@ button { touch-action: manipulation; }
 
 /* Continuous-feed railway paper, styled from the passenger's ticket reference. */
 .ticket-desk { --ticket-desk:#35413e; padding:30px 18px; border-radius:16px; background:radial-gradient(ellipse at 15% 5%, #ffffff0b, transparent 60%), repeating-linear-gradient(12deg, #ffffff02 0 1px, transparent 1px 5px), var(--ticket-desk); box-shadow:inset 0 2px 12px #0003; }
-.paper-ticket { position:relative; isolation:isolate; width:100%; background:#f6f4ec; padding:20px 30px 16px; color:#3e3a4d; box-shadow:2px 9px 14px #0005, 0 1px 1px #fff9 inset; transform:rotate(-.7deg); font-family:"Courier New", ui-monospace, monospace; }
-.paper-ticket::before, .paper-ticket::after { content:""; position:absolute; left:0; right:0; height:7px; background:linear-gradient(135deg, transparent 33%, #f6f4ec 34%) 0 0 / 10px 10px repeat-x, linear-gradient(225deg, transparent 33%, #f6f4ec 34%) 0 0 / 10px 10px repeat-x; }
+.paper-ticket { position:relative; isolation:isolate; width:100%; background:#fffdf8; padding:20px 30px 16px; color:#22263a; box-shadow:2px 9px 14px #0005, 0 1px 1px #fff9 inset;  font-family:"Courier New", ui-monospace, monospace; }
+.paper-ticket::before, .paper-ticket::after { content:""; position:absolute; left:0; right:0; height:7px; background:radial-gradient(circle at 50% 100%, #fffdf8 67%, transparent 70%) 0 0 / 11px 7px repeat-x; }
 .paper-ticket::before { top:-6px; }
 .paper-ticket::after { bottom:-6px; transform:rotate(180deg); }
 .ticket-feed { position:absolute; top:32px; bottom:28px; display:flex; flex-direction:column; justify-content:space-between; width:17px; z-index:2; }
 .ticket-feed-left { left:6px; }
 .ticket-feed-right { right:6px; }
-.ticket-feed i { width:13px; height:16px; border-radius:48% 45% 44% 50%; background:var(--ticket-desk); box-shadow:inset 1px 1px 2px #0007, 1px 1px 1px #fff; transform:rotate(8deg); }
-.ticket-feed i:nth-child(even) { transform:rotate(-9deg); border-radius:44% 52% 49% 45%; }
-.paper-ticket-content { position:relative; border:1px solid #b87c646b; }
-.paper-ticket-header { display:flex; align-items:center; background:#bd704d; color:#fff6e5; min-height:65px; }
-.ticket-happy { padding:8px 12px; flex:1; }
+.ticket-feed i { width:13px; height:13px; border-radius:50%; background:var(--ticket-desk); box-shadow:inset 1px 1px 2px #0007, 1px 1px 1px #fff; }
+.paper-ticket-content { position:relative; border:1px solid #b7440d; }
+.paper-ticket-header { display:flex; align-items:center; background:#bc3e00; color:#fff6e5; min-height:65px; }
+.ticket-happy { padding:8px 12px; flex:1; text-align:center; }
 .ticket-happy>span { display:block; font-family:system-ui,sans-serif; font-size:1.375rem; line-height:1.25; font-weight:750; }
 .ticket-happy>strong { display:block; font-family:Arial,sans-serif; font-size:1rem; letter-spacing:.5px; line-height:1.5; }
 .ticket-brand-seal { display:grid; place-items:center; width:44px; height:44px; flex-shrink:0; border:2px solid #fff3d4b3; outline:1px dotted #fff3d4b3; outline-offset:3px; border-radius:50%; margin:8px; }
-.ticket-serial { align-self:stretch; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:10px; background:#f2eade; color:#664e52; border-left:2px solid #fff7e4; max-width:48%; overflow-wrap:anywhere; }
+.ticket-serial { align-self:stretch; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:10px; background:#fffdf8; color:#22263a; border-left:2px solid #b7440d; max-width:48%; overflow-wrap:anywhere; }
 .ticket-serial small { font-size:.625rem; letter-spacing:2px; }
-.ticket-serial strong { font-size:1.0625rem; font-style:italic; letter-spacing:1px; }
-.ticket-ink { position:relative; padding:12px 14px 10px; background:repeating-linear-gradient(0deg, transparent 0 3px, #72657806 3px 4px); text-shadow:.3px 0 #3e3a4d33; }
-.ticket-watermark { position:absolute; inset:32% 0 auto; text-align:center; font-size:clamp(3rem, 9vw, 7rem); letter-spacing:5px; font-weight:700; color:#a9705014; transform:rotate(-12deg); pointer-events:none; z-index:-1; }
+.ticket-serial strong { font-size:1.0625rem;  letter-spacing:1px; }
+.ticket-ink { position:relative; padding:12px 14px 10px; background:repeating-linear-gradient(0deg, transparent 0 3px, #72657806 3px 4px); text-shadow:.3px 0 #22263a33; }
+.ticket-watermark { position:absolute; inset:32% 0 auto; text-align:center; font-size:clamp(3rem, 9vw, 7rem); letter-spacing:5px; font-weight:700; color:#c458231a;  pointer-events:none; z-index:-1; }
 .ticket-fare-line { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .ticket-fare-line>strong { font-size:1.625rem; letter-spacing:1px; }
 .ticket-fare-line>span { font-size:.75rem; font-weight:700; }
-.ticket-reference { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:.6875rem; font-weight:700; margin-top:8px; padding-bottom:10px; border-bottom:1px dotted #a5a0a9; }
+.ticket-reference { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:.6875rem; font-weight:700; margin-top:8px; padding-bottom:10px; border-bottom:1px dotted #b7440d80; }
 .paper-ticket-route { display:grid; gap:12px; padding:14px 0; }
 .paper-ticket-route>div { min-width:0; }
 .ticket-field-label { display:block; font-size:.6875rem; color:#7c6263; font-weight:700; margin-bottom:3px; }
 .paper-ticket-route strong { display:block; font-size:1.25rem; line-height:1.3; letter-spacing:.7px; overflow-wrap:anywhere; }
 .ticket-local-name { display:block; font-family:system-ui,sans-serif; font-size:.875rem; line-height:1.5; margin-top:3px; }
-.ticket-service-line { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; border-top:1px dotted #a5a0a9; border-bottom:1px dotted #a5a0a9; padding:8px 0; font-size:.8125rem; }
+.ticket-service-line { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; border-top:1px dotted #b7440d80; border-bottom:1px dotted #b7440d80; padding:8px 0; font-size:.8125rem; }
 .paper-travel-date { font-size:.8125rem; line-height:1.6; padding:10px 0; }
 .paper-travel-date>span { display:block; font-size:.75rem; }
-.paper-passengers { display:grid; grid-template-columns:1fr 1fr 1.5fr; gap:8px; border-bottom:1px dotted #a5a0a9; padding-bottom:10px; }
+.paper-passengers { display:grid; grid-template-columns:1fr 1fr 1.5fr; gap:8px; border-bottom:1px dotted #b7440d80; padding-bottom:10px; }
 .paper-passengers dt { font-size:.6875rem; line-height:1.4; }
 .paper-passengers dd { font-size:1.125rem; font-weight:750; margin-top:4px; }
 .paper-seat-note { font-size:.6875rem; line-height:1.6; padding:10px 0; }
@@ -427,16 +410,16 @@ button { touch-action: manipulation; }
 .ticket-qr img { width:80px; height:80px; image-rendering:pixelated; }
 .ticket-offline { flex-shrink:0; font-size:.5625rem; font-weight:700; color:#7c6263; text-align:right; line-height:1.4; }
 .paper-demo-stamp { flex-shrink:0; padding:5px 7px; color:#a15c42; border:2px solid #b97b5a99; border-radius:3px; transform:rotate(-8deg); font-size:.8125rem; font-weight:750; line-height:1.2; text-align:center; }
-.paper-ticket-warning { padding:7px 10px; text-align:center; font-size:.6875rem; line-height:1.5; color:#854c36; background:#ede3d4; border-top:1px solid #b87c646b; font-family:system-ui,sans-serif; font-weight:750; }
+.paper-ticket-warning { padding:7px 10px; text-align:center; font-size:.6875rem; line-height:1.5; color:#9e3307; background:#fff6ed; border-top:1px solid #b7440d; font-family:system-ui,sans-serif; font-weight:750; }
 .paper-ticket-warning>span { display:block; letter-spacing:1px; font-family:"Courier New",monospace; font-size:.625rem; }
-.ticket-margin-text { position:absolute; top:50%; left:8px; font-size:7px; letter-spacing:1px; writing-mode:vertical-rl; transform:translateY(-50%) rotate(180deg); color:#b07458; background:#f6f4ec; }
+.ticket-margin-text { position:absolute; top:50%; left:8px; font-size:7px; letter-spacing:1px; writing-mode:vertical-rl; transform:translateY(-50%) rotate(180deg); color:#9e3307; background:#fffdf8; }
 @media (max-width:640px) {
   .ticket-desk { padding:24px 10px; }
-  .paper-ticket { padding:14px 22px 12px; transform:rotate(-.4deg); }
+  .paper-ticket { padding:14px 22px 12px; }
   .ticket-feed { width:12px; }
   .ticket-feed-left { left:4px; }
   .ticket-feed-right { right:3px; }
-  .ticket-feed i { width:9px; height:12px; }
+  .ticket-feed i { width:9px; height:9px; }
   .ticket-brand-seal { display:none; }
   .ticket-happy { padding:8px; }
   .ticket-happy>span { font-size:1.125rem; }
@@ -488,3 +471,334 @@ button { touch-action: manipulation; }
 @media print { .paper-ticket { animation:none; } }
 
 /* Supplied ticket artwork; embedded sample values stay separate from live booking details. */
+
+/* Two-column station entrance, with the booking machine kept in view. */
+.station-content {
+  width: min(1120px, 100%);
+  margin: auto;
+  padding: 18px 24px 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 44px;
+}
+.station-content > :first-child { grid-column: 1 / -1; }
+.station-intro { padding: 12px 16px; align-self: center; }
+.hackathon-sign { width: min(100%, 320px); aspect-ratio: 1.85; overflow: hidden; }
+.hackathon-sign img { display: block; width: 100%; height: auto; }
+.station-intro h1 {
+  margin: 16px 0;
+  font-size: clamp(2rem, 4vw, 3.375rem);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  color: #142148;
+}
+.station-intro > p { max-width: 26rem; font-size: 1.125rem; line-height: 1.65; color: #53627a; }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 22px; }
+.station-start {
+  display: grid;
+  min-height: 64px;
+  padding: 12px 28px;
+  border-radius: 12px;
+  background: #142148;
+  color: white;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 750;
+  box-shadow: 0 4px #efb23d;
+}
+.station-start:hover { background: #253b6a; }
+.station-start small { font-size: .8rem; font-weight: 500; color: #ffe0a0; }
+.home-touch { min-height: 44px; padding: 8px 12px; border: 1px solid #9aabc0; border-radius: 8px; background: #f8fafc; color: #263c60; font-weight: 650; }
+.home-touch:hover { background: #e8eef7; }
+.home-actions button:focus-visible { outline: 3px solid #294b76; outline-offset: 5px; }
+.station-caption { display: block; margin-top: 16px; color: #53627a; font-size: .82rem; }
+.home-machine-fit { width: min(100%, 430px); height: clamp(400px, calc(100svh - 255px), 700px); }
+@media (max-width: 680px) {
+  .station-content { grid-template-columns: 1fr; gap: 14px; padding: 12px 16px 16px; }
+  .station-intro { text-align: center; padding: 6px 0 0; }
+  .hackathon-sign { width: min(100%, 210px); margin: auto; }
+  .station-intro h1 { margin: 8px 0; }
+  .station-intro > p { margin-inline: auto; font-size: .95rem; }
+  .home-actions { justify-content: center; margin-top: 12px; }
+  .home-machine-fit { width: min(100%, 360px); height: 480px; }
+}
+
+/* Night platform. The brass safety colour ties the sign to the booking action. */
+.station-night {
+  background:
+    linear-gradient(90deg, #101b30ee 0%, #101b30ce 30%, #101b3040 63%, #101b305c 100%),
+    linear-gradient(0deg, #0d182c 0%, transparent 38%),
+    url("/images/chennai-rush-hour.webp") center 56% / cover no-repeat,
+    #101b30;
+}
+@media (max-width: 680px) {
+  .station-night {
+    background:
+      linear-gradient(180deg, #101b30ed 0%, #101b30ce 38%, #101b3040 78%, #0d182c),
+      url("/images/chennai-rush-hour.webp") 64% center / cover no-repeat,
+      #101b30;
+  }
+}
+.station-night .pillar {
+  background: linear-gradient(90deg, #162139, #557084 43%, #263b52 75%, #121d32);
+  opacity: .65;
+}
+.station-night .station-content { isolation: isolate; }
+.station-night .station-scene { position: relative; isolation: isolate; }
+.station-night .station-scene::before {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  inset: 0 -5% 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 38%, #8da8c052, #47678520 54%, transparent 74%);
+}
+.station-night .hackathon-sign { filter: drop-shadow(0 8px 12px #050a13a6); }
+.station-night .station-intro h1 { color: #f8fafc; }
+.station-night .station-intro h1 em { font-style: normal; color: #ffd36d; }
+.station-night .station-intro > p { color: #cbd8e9; }
+.station-night .station-start {
+  border: 1px solid #ffe4a1;
+  background: linear-gradient(155deg, #ffe096, #f5b640);
+  color: #15233c;
+  box-shadow: 0 4px 0 #a86c18, 0 10px 25px #080e1c70;
+}
+.station-night .station-start:hover { background: #ffe2a0; }
+.station-night .station-start small { color: #4c3616; }
+.station-night .home-touch { background: #ffffff12; border-color: #a8bed482; color: #eef5ff; }
+.station-night .home-touch:hover { background: #ffffff22; }
+.station-night .station-guide { width: fit-content; color: #dbeafa; text-decoration: underline; text-underline-offset: .24em; }
+.station-night .station-guide:hover { color: #ffd36d; }
+.station-night .station-intro :is(button, a):focus-visible { outline: 3px solid #ffe2a0; outline-offset: 4px; }
+.station-night .platform-floor { border-top: 1px solid #a0b4ca; }
+@media (max-width: 680px) {
+  .station-night .station-guide { margin-inline: auto; }
+}
+
+/* The line approaches the machine from the foreground. Keep all art outside
+   the pointer flow and put the booking buttons above it on compact desktops. */
+.station-night .station-intro { position: relative; z-index: 2; }
+.platform-queue {
+  position: absolute;
+  z-index: 1;
+  left: -25%;
+  bottom: -9px;
+  width: min(106%, 440px);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 7px #060d1c88);
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  .platform-queue { left: -6%; width: 94%; }
+}
+@media (max-width: 680px) {
+  .station-night .station-scene { flex-direction: column; align-items: center; }
+  .platform-queue {
+    position: relative;
+    align-self: flex-start;
+    left: auto;
+    bottom: auto;
+    margin-top: -88px;
+    width: min(87%, 310px);
+  }
+}
+
+/* Fit the booking controls into laptop-height viewports at the default text size. */
+@media screen and (min-width: 700px) and (max-height: 950px) {
+  .kiosk-compact .kiosk-header-inner { padding-block: 8px; }
+  .kiosk-compact .brand-name { font-size: 1.2rem; }
+  .kiosk-compact .brand-name span { font-size: 1.05rem; }
+  .kiosk-compact .brand-icon { width: 40px; height: 40px; }
+  .kiosk-compact .toolbar-inner { padding-block: 5px; gap: 6px; }
+  .kiosk-compact .kiosk-main { padding-block: 10px; gap: 9px; }
+  .kiosk-compact .question-card { padding: 12px 18px; }
+  .kiosk-compact .question-card h1 { font-size: clamp(1.125rem, 2vw, 1.4rem); line-height: 1.3; margin-top: 3px; }
+  .kiosk-compact .heard-card { margin-top: 8px; padding-block: 6px; }
+  .kiosk-compact .heard-card p { font-size: 1rem; margin-top: 0; }
+  .kiosk-compact .screen-content { padding: 10px 16px; }
+  .kiosk-compact .passenger-picker { padding: 10px 14px; }
+  .kiosk-compact .passenger-stepper { padding-block: 3px; }
+  .kiosk-compact .passenger-stepper > div:first-child { font-size: 1rem; }
+  .kiosk-compact .passenger-stepper > div:first-child svg { width: 25px; height: 25px; }
+  .kiosk-compact .passenger-stepper button { width: 44px; height: 44px; font-size: 1.4rem; }
+  .kiosk-compact .passenger-stepper > div:last-child > span { font-size: 1.5rem; }
+  .kiosk-compact .passenger-picker > button { min-height: 44px; margin-top: 6px; padding-block: 6px; font-size: 1rem; }
+  .kiosk-compact .voice-dock { position: static; padding: 6px 16px; }
+  .kiosk-compact .voice-control > button { width: 48px; height: 48px; }
+  .kiosk-compact .voice-control > div:last-child { font-size: .95rem; }
+  .kiosk-compact .journey-sidebar { padding: 12px 16px; }
+  .kiosk-compact .summary-title { font-size: 1.05rem; margin: 3px 0 9px; }
+  .kiosk-compact .summary-fields { gap: 6px; }
+  .kiosk-compact .summary-field { padding: 6px 10px; }
+  .kiosk-compact .summary-field > div:last-child { font-size: 1rem; }
+  .kiosk-compact .summary-footnote { margin-top: 8px; }
+  .kiosk-compact .summary-fare { margin-top: 8px; padding-top: 8px; }
+}
+
+@media screen and (min-width: 700px) and (max-height: 950px) {
+  .kiosk-compact .welcome-copy { padding-top: 14px; }
+  .kiosk-compact .welcome-copy h1 { font-size: 1.6rem; }
+  .kiosk-compact .welcome-dock { padding-block: 12px; }
+  .kiosk-compact :is(.confirmation-screen, .payment-screen) { gap: 8px; }
+  .kiosk-compact .confirmation-route { padding: 0 4px; }
+  .kiosk-compact .confirmation-route h2 { font-size: 1.45rem; margin-block: 2px; }
+  .kiosk-compact .confirmation-screen > .rounded-2xl { padding: 8px 12px; }
+  .kiosk-compact .confirm-detail { gap: 8px; padding-block: 3px; }
+  .kiosk-compact .detail-label { font-size: .75rem; }
+  .kiosk-compact .detail-value { font-size: .95rem; margin-top: 0; }
+  .kiosk-compact .confirm-total { margin-block: 6px; }
+  .kiosk-compact .confirm-total strong { font-size: 1.6rem; }
+  .kiosk-compact .seat-note { padding: 5px 8px; font-size: .78rem; }
+  .kiosk-compact :is(.confirmation-screen > button, .payment-screen button, .issued-ticket-actions button) {
+    min-height: 44px;
+    padding-block: 6px;
+    font-size: 1rem;
+  }
+  .kiosk-compact .payment-screen > .rounded-2xl { padding: 7px 12px; }
+  .kiosk-compact .payment-status { margin-bottom: 2px; }
+  .kiosk-compact .payment-fare { font-size: 1.7rem; margin-block: 2px; }
+  .kiosk-compact .payment-qr { width: 96px; height: 96px; }
+  .kiosk-compact .is-ticket { max-width: none; }
+  .kiosk-compact .issued-ticket-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 8px 14px;
+  }
+  .kiosk-compact .issued-ticket-screen .ticket-desk { grid-column: 1; grid-row: 1 / 4; padding: 12px; }
+  .kiosk-compact .issued-ticket-screen > :not(.ticket-desk) { grid-column: 2; }
+  .kiosk-compact .issued-ticket-actions { grid-template-columns: 1fr; gap: 6px; }
+  .kiosk-compact .issued-ticket-help { padding: 10px; }
+  .kiosk-compact .paper-ticket { padding-block: 9px; }
+  .kiosk-compact .paper-ticket-header { min-height: 46px; }
+  .kiosk-compact .ticket-happy { padding-block: 3px; }
+  .kiosk-compact .ticket-brand-seal { width: 34px; height: 34px; }
+  .kiosk-compact .ticket-serial { padding-block: 4px; }
+  .kiosk-compact .ticket-ink { padding-block: 6px; }
+  .kiosk-compact .ticket-reference { margin-top: 2px; padding-bottom: 4px; }
+  .kiosk-compact .paper-ticket-route { padding-block: 5px; }
+  .kiosk-compact .paper-ticket-route strong { font-size: 1rem; }
+  .kiosk-compact .paper-ticket-route .ticket-local-name { margin-top: 0; }
+  .kiosk-compact :is(.ticket-service-line, .paper-travel-date, .paper-seat-note, .paper-ticket-warning) { padding-block: 3px; }
+  .kiosk-compact .paper-passengers { padding-bottom: 4px; }
+  .kiosk-compact .paper-passengers dd { margin-top: 1px; }
+  .kiosk-compact .ticket-qr img { width: 62px; height: 62px; }
+}
+
+@media screen and (min-width: 700px) and (max-height: 950px) {
+  .kiosk-compact .is-ticket .question-card h1 { font-size: 1.25rem; }
+  .kiosk-compact .issued-ticket-screen .ticket-desk { padding-block: 9px; }
+  .kiosk-compact .ticket-fare-line > strong { font-size: 1.3rem; }
+  .kiosk-compact .ticket-happy > span { font-size: 1.1rem; }
+  .kiosk-compact .ticket-happy > strong { font-size: .85rem; }
+  .kiosk-compact .paper-ticket-route { gap: 10px; }
+  .kiosk-compact .paper-passengers dd { font-size: .95rem; }
+}
+
+.evidence-disclosure { border-radius: 12px; background: #fff; padding: 8px 12px; }
+.evidence-disclosure > summary { cursor: pointer; font-weight: 700; padding: 4px; }
+.evidence-table { max-height: 14rem; overflow: auto; }
+
+@media screen and (min-width: 700px) and (max-height: 950px) {
+  .secondary-page > header { padding-block: 8px; }
+  .secondary-page > main { padding-block: 10px; gap: 10px; }
+  .guide-page { padding-block: 16px; }
+  .guide-page > div { padding: 18px 24px; }
+  .guide-page ol { margin-top: 10px; font-size: .95rem; }
+  .comparison-page form { gap: 8px; }
+  .comparison-page form label > span { font-size: .9rem; margin-bottom: 2px; }
+  .comparison-page section { padding: 12px; }
+  .verification-page main > [role="status"] { padding: 12px; }
+  .verification-page main dl { padding: 12px; gap: 10px; }
+  .verification-page main dd { font-size: .95rem; }
+  .evidence-page main { font-size: .88rem; }
+  .evidence-page main > section > div { padding: 8px 12px; }
+  .evidence-page main > section .text-3xl { font-size: 1.35rem; }
+}
+
+@media screen and (min-width: 700px) and (max-height: 950px) {
+  .kiosk-compact .confirmation-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 5px 12px;
+  }
+  .kiosk-compact .confirmation-details .confirm-detail { grid-template-columns: minmax(0, 1fr) auto; }
+  .kiosk-compact .confirmation-details .detail-icon { display: none; }
+  .kiosk-compact .confirmation-details .detail-edit > span { display: none; }
+  .kiosk-compact .confirmation-details .seat-note { grid-column: 1 / -1; }
+  .kiosk-compact .question-card h1 { scroll-margin-top: 8px; }
+  .kiosk-compact .ticket-ink .paper-seat-note { padding: 2px 0; }
+  .kiosk-compact .paper-ticket .ticket-qr img { width: 58px; height: 58px; }
+  .kiosk-compact .paper-ticket .ticket-fare-line > strong { line-height: 1.25; }
+  .kiosk-compact .paper-ticket .paper-travel-date { line-height: 1.25; }
+}
+
+@media screen and (min-width: 700px) and (max-height: 950px) {
+  .kiosk-compact .confirmation-route { position: relative; padding-right: 10rem; }
+  .kiosk-compact .confirmation-route .route-edit { position: absolute; right: 0; top: 0; margin: 0; }
+}
+
+.machine-start-screen { cursor: pointer; }
+.machine-screen-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  min-width: 82%;
+  padding: 3cqw 4cqw;
+  border: 1px solid #bb710b;
+  border-radius: 5cqw;
+  background: #ffc14e;
+  color: #15233c;
+  box-shadow: 0 3px #b77618;
+  font-size: 5.2cqw;
+  font-weight: 800;
+  line-height: 1.18;
+  transition: background-color .16s, transform .16s;
+}
+.machine-screen-cta strong { display: block; font-size: 6.3cqw; }
+.machine-tap-hand, .machine-cta-arrow { font-size: 8cqw; flex-shrink: 0; }
+.machine-start-screen:is(:hover, :focus-visible) .machine-screen-cta {
+  background: #ffdb83;
+  transform: translateY(-2px);
+}
+.machine-start-screen:active .machine-screen-cta { transform: translateY(2px); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .machine-screen-cta { transition: none; }
+  .machine-start-screen:is(:hover, :focus-visible, :active) .machine-screen-cta { transform: none; }
+}
+
+/* Fit the station entrance into a laptop window at normal browser zoom. */
+@media screen and (min-width: 600px) and (max-height: 950px) {
+  .station-night .canopy { height: clamp(38px, 6svh, 54px); }
+  .station-night .station-content {
+    padding-block: clamp(6px, 1.2svh, 12px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: clamp(8px, 1.6svh, 15px);
+  }
+  .station-night .station-content > :first-child > :first-child span { height: 12px; }
+  .station-night .home-machine-fit { height: max(310px, calc(100svh - 252px)); max-height: 660px; }
+  .station-night .station-intro { padding-block: 6px; }
+  .station-night .hackathon-sign { width: min(100%, clamp(190px, 31svh, 290px)); }
+  .station-night .station-intro h1 {
+    font-size: clamp(1.65rem, min(4vw, 5.7svh), 3.1rem);
+    margin-block: 10px;
+  }
+  .station-night .station-intro > p { font-size: clamp(.9rem, 2.15svh, 1.05rem); line-height: 1.45; }
+  .station-night .home-actions { margin-top: 14px; gap: 8px 12px; }
+  .station-night .station-start { min-height: 48px; padding: 7px 18px; font-size: 1rem; }
+  .station-night .station-caption { margin-top: 10px; }
+  .station-night .platform-queue { width: min(94%, 49svh, 425px); }
+  .station-night .platform-floor > p { padding-block: 5px; }
+}
+
+@media screen and (min-width: 600px) and (max-width: 680px) and (max-height: 950px) {
+  .station-night .station-content { column-gap: 20px; }
+  .station-night .station-intro { text-align: left; }
+  .station-night .hackathon-sign, .station-night .station-guide { margin-inline: 0; }
+  .station-night .home-actions { justify-content: flex-start; }
+  .station-night .platform-queue { position: absolute; bottom: 0; left: -6%; margin: 0; width: 94%; }
+}

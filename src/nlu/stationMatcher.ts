@@ -1,6 +1,6 @@
 import stationData from "../data/stations.json";
 import type { Station, StationCandidate } from "../types";
-import { normalize, phonetic, similarity, tokenize } from "./normalize";
+import { levenshtein, normalize, phonetic, similarity, tokenize } from "./normalize";
 
 export const STATIONS: Station[] = [...stationData.stations, ...stationData.directory];
 export const ORIGIN: Station = STATIONS.find((s) => s.code === stationData.origin)!;
@@ -35,18 +35,53 @@ const PREPARED: PreparedAlias[] = stationData.stations.flatMap((station) =>
     .map((text) => ({ station, text, words: text.split(" ").length })),
 );
 
-// Exact lookup scales with the phrase length rather than comparing every
-// imported station using edit distance. Keep fuzzy matching for curated aliases.
+// Index exact names and single-character deletions so typo matching does not
+// scan the full catalog on each spoken or typed request.
 const DIRECTORY_NAMES = new Map<string, string[]>();
+const TYPO_NAMES = new Map<string, Set<string>>();
 let longestName = 3;
-for (const station of stationData.directory) {
-  const name = normalize(station.name);
-  if (!name) continue;
-  longestName = Math.max(longestName, name.split(" ").length);
-  const codes = DIRECTORY_NAMES.get(name) ?? [];
-  codes.push(station.code);
-  DIRECTORY_NAMES.set(name, codes);
+
+function deletions(name: string): Set<string> {
+  return new Set(Array.from(name, (_, i) => name.slice(0, i) + name.slice(i + 1)));
 }
+
+for (const station of stationData.directory) {
+  const fullName = normalize(station.name);
+  const shortName = fullName.replace(/ (?:jn|junction)$/, "");
+  for (const name of new Set([fullName, shortName])) {
+    if (!name) continue;
+    longestName = Math.max(longestName, name.split(" ").length);
+    const codes = DIRECTORY_NAMES.get(name) ?? [];
+    codes.push(station.code);
+    DIRECTORY_NAMES.set(name, codes);
+    if (name.length < 5 || !/^[a-z ]+$/.test(name)) continue;
+    for (const key of deletions(name)) {
+      const names = TYPO_NAMES.get(key) ?? new Set<string>();
+      names.add(name);
+      TYPO_NAMES.set(key, names);
+    }
+  }
+}
+
+function differsByOneEdit(phrase: string, name: string): boolean {
+  if (levenshtein(phrase, name) === 1) return true;
+  if (phrase.length !== name.length) return false;
+  const i = [...phrase].findIndex((letter, index) => letter !== name[index]);
+  return i >= 0 && i + 1 < phrase.length && phrase[i] === name[i + 1] &&
+    phrase[i + 1] === name[i] && phrase.slice(i + 2) === name.slice(i + 2);
+}
+
+function directoryTypos(phrase: string): string[] {
+  if (phrase.length < 4 || !/^[a-z ]+$/.test(phrase)) return [];
+  const nearby = new Set(TYPO_NAMES.get(phrase));
+  for (const key of deletions(phrase)) {
+    if (DIRECTORY_NAMES.has(key)) nearby.add(key);
+    for (const name of TYPO_NAMES.get(key) ?? []) nearby.add(name);
+  }
+  return [...nearby].filter(name => differsByOneEdit(phrase, name))
+    .flatMap(name => DIRECTORY_NAMES.get(name) ?? []);
+}
+
 const CURATED_CODES = new Set(stationData.stations.map(s => s.code));
 
 /** Joins letter-by-letter spelling ("p n b e") into one token so station codes can be spoken. */
@@ -74,10 +109,16 @@ export function matchStations(text: string, opts: { excludeOrigin?: boolean } = 
   if (!tokens.length) return [];
   const grams: { text: string; words: number }[] = [];
   const exact: { code: string; score: number }[] = [];
+  const typoPhrases: string[] = [];
   for (let size = 1; size <= Math.min(tokens.length, longestName); size++) {
     for (let i = 0; i + size <= tokens.length; i++) {
       const name = tokens.slice(i, i + size).join(" ");
       if (size === 1 && NOT_A_STATION.has(name)) continue;
+      // Restrict fuzzy directory lookup to station-only input or an explicit
+      // destination. Passenger words like "child" can resemble a station name.
+      if (size === tokens.length || ["to", "for", "तक", "को", "ke", "ko"].includes(tokens[i - 1])) {
+        typoPhrases.push(name);
+      }
       if (size <= 3) grams.push({ text: phonetic(name), words: size });
       for (const code of DIRECTORY_NAMES.get(name) ?? []) {
         exact.push({ code, score: 1 + 0.06 * (size - 1) });
@@ -109,6 +150,15 @@ export function matchStations(text: string, opts: { excludeOrigin?: boolean } = 
   for (const token of tokens) {
     const code = token.toUpperCase();
     if (token.length >= 3 && CURATED_CODES.has(code) && !NOT_A_STATION.has(token)) bump(code, 1);
+  }
+
+  // Preserve exact matches and curated aliases. A unique nationwide typo
+  // can be accepted automatically, and equally likely results stay tied.
+  if (![...best].some(([code, score]) => score >= 1 && !(opts.excludeOrigin && code === ORIGIN.code))) {
+    for (const phrase of typoPhrases) {
+      const score = 0.88 + 0.03 * (phrase.split(" ").length - 1);
+      for (const code of directoryTypos(phrase)) bump(code, score);
+    }
   }
 
   return [...best.entries()]

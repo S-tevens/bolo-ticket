@@ -60,3 +60,9 @@ describe("decideStation", () => {
 it.each(["two adults to Ajmer JN", "a i i"])("finds imported Ajmer from %s", (text) => {
   expect(matchStations(text, { excludeOrigin: true })[0]?.station.code).toBe("AII");
 });
+
+it.each(["two adults to Ajmr", "two adults to Ajmre"])("automatically resolves imported Ajmer from %s", (text) => {
+  expect(decideStation(matchStations(text, { excludeOrigin: true }))).toMatchObject({
+    kind: "sure", station: { code: "AII" },
+  });
+});

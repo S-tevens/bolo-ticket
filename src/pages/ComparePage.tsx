@@ -63,6 +63,7 @@ export default function ComparePage() {
           <h1 className="text-2xl font-extrabold">Voice vs manual form</h1>
           <nav className="flex gap-4 text-white/90 underline">
             <Link to="/">Kiosk</Link>
+            <Link to="/compare/pilot">Paired usability pilot</Link>
             <Link to="/admin">Admin</Link>
           </nav>
         </div>

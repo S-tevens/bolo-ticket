@@ -43,6 +43,10 @@ const newUid = () => (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Mat
 const dirty = new Set<SessionMetrics>();
 let saveTimer: number | undefined;
 function scheduleSave() {
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pilot") === "1") {
+    dirty.clear();
+    return;
+  }
   if (saveTimer !== undefined || typeof window === "undefined") return;
   saveTimer = window.setTimeout(() => {
     saveTimer = undefined;

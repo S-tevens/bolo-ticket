@@ -13,6 +13,7 @@ export default function TryDemoPage() {
           <li>At the review, say <strong>“Actually, one adult and one child, tomorrow.”</strong> Check that Patliputra stays selected and the counts and date change.</li>
           <li>Confirm the revised journey, simulate payment and open the verification link on the ticket. Check that both screens show the same journey and fare.</li>
         </ol>
+        <p className="mt-6 text-lg">From Chennai Central, you can also try New Delhi, Mumbai CSMT, Howrah Junction, Bengaluru City or Vijayawada Junction.</p>
         <p className="mt-6 rounded-xl bg-amber-50 p-4">If the mic is unavailable, choose <strong>Type instead</strong> and enter the same phrases. This uses the same booking flow and is recorded as assisted input.</p>
         <p className="mt-4 text-sm text-slate-600">Demo fares and payments only. Tickets are not valid for travel.</p>
       </div>

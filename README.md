@@ -113,7 +113,7 @@ The kiosk also runs without the API (just `npm run dev`). Tickets are then issue
 
 Everything is local JSON in `src/data/`:
 
-- `stations.json`: 42 stations with aliases in five scripts
+- `stations.json`: 52 stations, including New Delhi, Mumbai CSMT and Vijayawada Junction, with multilingual aliases and sample distances for demo fares
 - `trains.json`: 10 fictional trains
 - `fares.json`: a fictional fare formula
 - `stationInfo.json`: platform, toilet, water and other station facts

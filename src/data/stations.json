@@ -42,7 +42,17 @@
     { "code": "HYB", "name": "Hyderabad", "state": "Telangana", "km": 790, "aliases": ["hyderabad", "haidarabad", "हैदराबाद", "হায়দরাবাদ", "ହାଇଦ୍ରାବାଦ", "ஹைதராபாத்"] },
     { "code": "TPTY", "name": "Tirupati", "state": "Andhra Pradesh", "km": 150, "aliases": ["tirupati", "tirupathi", "तिरुपति", "তিরুপতি", "ତିରୁପତି", "திருப்பதி"] },
     { "code": "MDU", "name": "Madurai Junction", "state": "Tamil Nadu", "km": 495, "aliases": ["madurai", "मदुरै", "মাদুরাই", "ମଦୁରାଇ", "மதுரை"] },
-    { "code": "CBE", "name": "Coimbatore Junction", "state": "Tamil Nadu", "km": 495, "aliases": ["coimbatore", "kovai", "कोयंबटूर", "কোয়েম্বাটুর", "କୋଏମ୍ବାଟୁର", "கோயம்புத்தூர்", "கோவை"] }
+    { "code": "CBE", "name": "Coimbatore Junction", "state": "Tamil Nadu", "km": 495, "aliases": ["coimbatore", "kovai", "कोयंबटूर", "কোয়েম্বাটুর", "କୋଏମ୍ବାଟୁର", "கோயம்புத்தூர்", "கோவை"] },
+    {"code": "NDLS", "name": "New Delhi", "state": "Delhi", "km": 2180, "aliases": ["new delhi", "नई दिल्ली", "নয়াদিল্লি", "புது தில்லி", "ନୂଆଦିଲ୍ଲୀ"]},
+    {"code": "CSMT", "name": "Mumbai CSMT", "state": "Maharashtra", "km": 1280, "aliases": ["mumbai csmt", "cst mumbai", "chhatrapati shivaji maharaj terminus", "मुंबई सीएसएमटी", "மும்பை சிஎஸ்எம்டி"]},
+    {"code": "SC", "name": "Secunderabad Junction", "state": "Telangana", "km": 800, "aliases": ["secunderabad", "secunderabad junction", "सिकंदराबाद", "செகுந்தராபாத்"]},
+    {"code": "BZA", "name": "Vijayawada Junction", "state": "Andhra Pradesh", "km": 430, "aliases": ["vijayawada", "vijayawada junction", "विजयवाड़ा", "விஜயவாடா"]},
+    {"code": "PUNE", "name": "Pune Junction", "state": "Maharashtra", "km": 1090, "aliases": ["pune", "poona", "pune junction", "पुणे", "புனே"]},
+    {"code": "ADI", "name": "Ahmedabad Junction", "state": "Gujarat", "km": 1720, "aliases": ["ahmedabad", "ahmedabad junction", "kalupur", "अहमदाबाद", "அகமதாபாத்"]},
+    {"code": "JP", "name": "Jaipur Junction", "state": "Rajasthan", "km": 2210, "aliases": ["jaipur", "jaipur junction", "जयपुर", "ஜெய்ப்பூர்"]},
+    {"code": "NGP", "name": "Nagpur Junction", "state": "Maharashtra", "km": 1090, "aliases": ["nagpur", "nagpur junction", "नागपुर", "நாக்பூர்"]},
+    {"code": "ERS", "name": "Ernakulam Junction", "state": "Kerala", "km": 690, "aliases": ["ernakulam", "ernakulam junction", "ernakulam south", "एर्नाकुलम", "எர்ணாகுளம்"]},
+    {"code": "BPL", "name": "Bhopal Junction", "state": "Madhya Pradesh", "km": 1480, "aliases": ["bhopal", "bhopal junction", "भोपाल", "போபால்"]}
   ],
   "common": ["PNBE", "HWH", "BBS", "RNC", "GKP", "GHY"]
 }

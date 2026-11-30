@@ -496,7 +496,7 @@ button { touch-action: manipulation; }
   padding: 18px 24px 22px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px 44px;
+  gap: 18px 44px;
 }
 .station-content > :first-child { grid-column: 1 / -1; }
 .station-intro { padding: 12px 16px; align-self: center; }
@@ -510,7 +510,7 @@ button { touch-action: manipulation; }
   letter-spacing: -.035em;
   color: #142148;
 }
-.station-intro > p { font-size: 1.125rem; line-height: 1.65; color: #53627a; }
+.station-intro > p { max-width: 26rem; font-size: 1.125rem; line-height: 1.65; color: #53627a; }
 .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 22px; }
 .station-start {
   display: grid;
@@ -526,16 +526,17 @@ button { touch-action: manipulation; }
 }
 .station-start:hover { background: #253b6a; }
 .station-start small { font-size: .8rem; font-weight: 500; color: #ffe0a0; }
-.home-touch { min-height: 44px; color: #354a72; text-decoration: underline; text-underline-offset: 4px; }
+.home-touch { min-height: 44px; padding: 8px 12px; border: 1px solid #9aabc0; border-radius: 8px; background: #f8fafc; color: #263c60; font-weight: 650; }
+.home-touch:hover { background: #e8eef7; }
 .home-actions button:focus-visible { outline: 3px solid #294b76; outline-offset: 5px; }
 .station-caption { display: block; margin-top: 16px; color: #53627a; font-size: .82rem; }
-.home-machine-fit { width: min(100%, 430px); height: clamp(460px, calc(100svh - 180px), 715px); }
+.home-machine-fit { width: min(100%, 430px); height: clamp(400px, calc(100svh - 255px), 700px); }
 @media (max-width: 680px) {
   .station-content { grid-template-columns: 1fr; gap: 14px; padding: 12px 16px 16px; }
   .station-intro { text-align: center; padding: 6px 0 0; }
   .hackathon-sign { width: min(100%, 210px); margin: auto; }
   .station-intro h1 { margin: 8px 0; }
-  .station-intro > p { font-size: .95rem; }
+  .station-intro > p { margin-inline: auto; font-size: .95rem; }
   .home-actions { justify-content: center; margin-top: 12px; }
   .home-machine-fit { width: min(100%, 360px); height: 480px; }
 }

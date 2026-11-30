@@ -125,7 +125,7 @@ export default function ZoomShell() {
                   </div>
                 </figure>
                 <h1>A ticket starts <br />with a conversation.</h1>
-                <p>Speak in your language. Check your journey.<br />Collect your demo ticket.</p>
+                <p>Speak in your language, check the journey, and collect your demo ticket.</p>
                 <div className="home-actions"><button className="station-start" onClick={() => zoomIn(true)}>Start your ticket<small lang="hi">शुरू करें</small></button>
                   <button className="home-touch" onClick={() => zoomIn(false)}>Use touch or type · टाइप करें</button></div>
                 <span className="station-caption">6 languages · No station codes needed</span>
@@ -139,10 +139,9 @@ export default function ZoomShell() {
             {/* Platform floor, then the safety line, tactile strip, edge and track */}
             <div className="platform-floor shrink-0 flex flex-col">
               <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
-                Tap the <b>screen</b> or the <b>mic</b> to start · स्क्रीन या माइक छुएँ
-                <span className="block text-sm text-slate-600 mt-1">
+                <span className="block text-sm text-slate-700">
                   <Link to="/try" className="underline">Guided demo</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
-                  <Link to="/admin" className="underline">Admin</Link>
+                  <Link to="/admin" className="underline">Demo evidence</Link>
                 </span>
               </p>
               <div className="h-1.5 bg-yellow-400" aria-hidden />

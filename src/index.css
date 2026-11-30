@@ -543,9 +543,18 @@ button { touch-action: manipulation; }
 /* Night platform. The brass safety colour ties the sign to the booking action. */
 .station-night {
   background:
-    radial-gradient(ellipse at 75% 17%, #415c75 0%, transparent 52%),
-    radial-gradient(ellipse at 13% 46%, #253956 0%, transparent 57%),
-    linear-gradient(165deg, #101b30, #182941 66%, #0d182c);
+    linear-gradient(90deg, #101b30ee 0%, #101b30ce 30%, #101b3040 63%, #101b305c 100%),
+    linear-gradient(0deg, #0d182c 0%, transparent 38%),
+    url("/images/chennai-night-concourse.webp") center 56% / cover no-repeat,
+    #101b30;
+}
+@media (max-width: 680px) {
+  .station-night {
+    background:
+      linear-gradient(180deg, #101b30ed 0%, #101b30ce 38%, #101b3040 78%, #0d182c),
+      url("/images/chennai-night-concourse.webp") 64% center / cover no-repeat,
+      #101b30;
+  }
 }
 .station-night .pillar {
   background: linear-gradient(90deg, #162139, #557084 43%, #263b52 75%, #121d32);

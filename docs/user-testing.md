@@ -50,3 +50,9 @@ Report the actual sample size, completion rate, wrong-detail rate, assisted rate
 | English | en-IN / en | Installed English voice | Not recorded in repo |
 
 Translated screens and rule-based parsing do not establish live ASR accuracy. Missing voices use visible text; recognition failures offer the helper input. Do not claim full offline speech: browser/cloud recognition may require internet. Loading an already-open page offline is also different from installing an offline application.
+
+## Facilitator log
+
+Open `/compare/pilot` from the comparison page. Open each method from the log so its sessions stay out of public demo telemetry. Participants perform the task in the app. The facilitator starts and stops the timer, transcribes the confirmed fields, and records help and input methods. Use equivalent correction timing for both methods. Export each trial before closing or reloading the log. Keep incomplete attempts in the dataset.
+
+The replay suite runs synthetic Hindi and Hindi-English transcripts through the dialogue state machine and checks final fields and ambiguity recovery. For live ASR evaluation, collect recordings only with consent and record the engine and device. Compare engine transcripts with human-checked transcripts separately from the timed usability pilot. Report station, count and date correctness by attempt. The automated fixtures do not measure speech recognition accuracy.

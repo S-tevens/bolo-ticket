@@ -105,6 +105,15 @@ export default function ZoomShell() {
             <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 left-[3%] w-7 rounded-sm" aria-hidden />
             <div className="pillar hidden xl:block absolute top-14 sm:top-16 bottom-0 right-[3%] w-7 rounded-sm" aria-hidden />
 
+            <div className="station-traffic" aria-hidden="true">
+              <div className="station-traffic-pass station-traffic-near">
+                <img src="/images/concourse-walkers.webp" alt="" decoding="async" />
+              </div>
+              <div className="station-traffic-pass station-traffic-far">
+                <img src="/images/concourse-walkers.webp" alt="" decoding="async" />
+              </div>
+            </div>
+
             <div className="station-content relative flex flex-col items-center gap-5 px-4 pt-6">
               {/* Hanging counter sign */}
               <div className="flex flex-col items-center">

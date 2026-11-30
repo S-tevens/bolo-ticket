@@ -10,7 +10,7 @@ import { ORIGIN, STATIONS } from "../nlu/stationMatcher";
 export default function ComparePage() {
   const sessions = useSessions();
   const lastVoice = useMemo(
-    () => [...sessions].reverse().find((s) => s.mode === "voice" && !s.helperUsed && s.confirmedAt && s.order),
+    () => [...sessions].reverse().find((s) => s.mode === "voice" && !s.helperUsed && s.turns > 0 && s.confirmedAt && s.order),
     [sessions],
   );
 
@@ -126,7 +126,7 @@ export default function ComparePage() {
               <Stat title="Voice (last unassisted request)" time={fmtSeconds(voiceMs)} sub={lastVoice ? `${lastVoice.turns} spoken turns · ${lastVoice.taps} taps` : "No voice request yet"} />
               <Stat title="Manual form" time={fmtSeconds(manualMs)} sub={result ? `${result.taps} clicks / key presses` : "Fill the form →"} />
             </div>
-            {voiceMs !== undefined && manualMs !== undefined && (
+            {voiceMs !== undefined && manualMs !== undefined && same(lastVoice?.order, result?.order) && (
               <p className="mt-4 text-lg">
                 {voiceMs < manualMs ? (
                   <>Voice was <b>{fmtSeconds(manualMs - voiceMs)}</b> faster.</>

@@ -23,6 +23,8 @@ export interface SpeechProvider {
   hasVoice(lang: Lang): boolean;
   listen(lang: Lang, h: ListenHandlers): void;
   stopListening(): void;
+  /** Abort a superseded recording without delivering its late results. */
+  cancelListening(): void;
   speak(text: string, lang: Lang): Promise<void>;
   stopSpeaking(): void;
   /** Notifies when the available voices change (browsers load them asynchronously). */
@@ -56,6 +58,8 @@ function recognitionCtor(): SRCtor | undefined {
 
 export class BrowserSpeech implements SpeechProvider {
   private rec: SR | null = null;
+  private listenTimer: ReturnType<typeof setTimeout> | undefined;
+  private finishSpeech: (() => void) | null = null;
   private voices: SpeechSynthesisVoice[] = [];
   private voiceListeners = new Set<() => void>();
 
@@ -77,7 +81,7 @@ export class BrowserSpeech implements SpeechProvider {
   }
 
   canRecognize() {
-    return typeof window !== "undefined" && !!recognitionCtor();
+    return typeof window !== "undefined" && window.isSecureContext !== false && !!recognitionCtor();
   }
 
   private voiceFor(lang: Lang): SpeechSynthesisVoice | undefined {
@@ -100,48 +104,89 @@ export class BrowserSpeech implements SpeechProvider {
       h.onEnd();
       return;
     }
-    this.stopListening();
+    this.cancelListening();
     const rec = new Ctor();
+    this.rec = rec;
     rec.lang = bcp47(lang);
     rec.interimResults = true;
-    rec.continuous = false; // push-to-talk: one utterance per press
+    rec.continuous = false;
     rec.maxAlternatives = 3;
     let delivered = false;
+    const active = () => this.rec === rec;
+    const detach = () => {
+      if (this.listenTimer) clearTimeout(this.listenTimer);
+      this.listenTimer = undefined;
+      rec.onresult = rec.onerror = rec.onend = null;
+      if (active()) this.rec = null;
+    };
     rec.onresult = (e) => {
+      if (!active() || delivered) return;
       let interim = "";
+      const finals: string[] = [];
+      const alternatives: string[] = [];
+      let confidence = 0;
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i];
         if (res.isFinal) {
-          delivered = true;
-          const alts: string[] = [];
-          for (let a = 0; a < res.length; a++) alts.push(res[a].transcript);
-          h.onResult({ text: res[0].transcript.trim(), confidence: res[0].confidence ?? 0, alternatives: alts });
+          finals.push(res[0].transcript.trim());
+          confidence = res[0].confidence ?? 0;
+          for (let a = 0; a < res.length; a++) alternatives.push(res[a].transcript);
         } else interim += res[0].transcript;
       }
-      if (interim) h.onInterim(interim);
+      if (finals.length) {
+        delivered = true;
+        // Detach first: callbacks can immediately start TTS or another recording.
+        detach();
+        try { rec.abort(); } catch { /* Already ended. */ }
+        h.onResult({ text: finals.join(" "), confidence, alternatives });
+        h.onEnd();
+      } else if (interim) h.onInterim(interim);
     };
     rec.onerror = (e) => {
-      const known: RecognitionError[] = ["not-allowed", "no-speech", "language-not-supported", "network", "aborted"];
-      const err = e.error === "service-not-allowed" ? "not-allowed" : (known.find((k) => k === e.error) ?? "other");
+      if (!active()) return;
       delivered = true;
+      const known: RecognitionError[] = ["not-allowed", "no-speech", "language-not-supported", "network", "aborted"];
+      const err = e.error === "service-not-allowed" ? "not-allowed" : (known.find(k => k === e.error) ?? "other");
+      detach();
+      try { rec.abort(); } catch { /* Already ended. */ }
       h.onError(err);
-    };
-    rec.onend = () => {
-      if (!delivered) h.onError("no-speech");
-      this.rec = null;
       h.onEnd();
     };
-    this.rec = rec;
+    rec.onend = () => {
+      if (!active()) return;
+      detach();
+      if (!delivered) h.onError("no-speech");
+      h.onEnd();
+    };
+    // Some engines never deliver onend after a service failure.
+    this.listenTimer = setTimeout(() => {
+      if (!active()) return;
+      detach();
+      try { rec.abort(); } catch { /* Already ended. */ }
+      h.onError("no-speech");
+      h.onEnd();
+    }, 20000);
     try {
       rec.start();
     } catch {
+      detach();
       h.onError("other");
       h.onEnd();
     }
   }
 
   stopListening() {
-    this.rec?.stop();
+    try { this.rec?.stop(); } catch { this.cancelListening(); }
+  }
+
+  cancelListening() {
+    if (this.listenTimer) clearTimeout(this.listenTimer);
+    this.listenTimer = undefined;
+    const rec = this.rec;
+    this.rec = null;
+    if (!rec) return;
+    rec.onresult = rec.onerror = rec.onend = null;
+    try { rec.abort(); } catch { /* Nothing is recording. */ }
   }
 
   speak(text: string, lang: Lang): Promise<void> {
@@ -149,22 +194,28 @@ export class BrowserSpeech implements SpeechProvider {
     const voice = this.voiceFor(lang);
     if (!voice) return Promise.resolve(); // no voice for this language: the line stays on screen instead
     return new Promise((resolve) => {
-      window.speechSynthesis.cancel();
+      this.stopSpeaking();
       const u = new SpeechSynthesisUtterance(text);
       u.voice = voice;
       u.lang = voice.lang;
       u.rate = 0.95;
       // Guard against browsers that never fire onend.
-      const fallback = window.setTimeout(resolve, Math.min(20000, 1500 + text.length * 90));
-      u.onend = u.onerror = () => {
-        window.clearTimeout(fallback);
+      let fallback: ReturnType<typeof setTimeout>;
+      const done = () => {
+        clearTimeout(fallback);
+        if (this.finishSpeech === done) this.finishSpeech = null;
+        u.onend = u.onerror = null;
         resolve();
       };
-      window.speechSynthesis.speak(u);
+      this.finishSpeech = done;
+      fallback = setTimeout(done, Math.min(20000, 1500 + text.length * 90));
+      u.onend = u.onerror = done;
+      try { window.speechSynthesis.speak(u); } catch { done(); }
     });
   }
 
   stopSpeaking() {
+    this.finishSpeech?.();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
   }
 }
@@ -190,6 +241,7 @@ class KioskSpeech implements SpeechProvider {
   setEngine(engine: Engine) {
     if (engine === "wispr" && !canRecordAudio()) engine = "browser";
     if (engine === this.engineName) return;
+    this.cancelListening();
     this.engineName = engine;
     this.failures = 0;
     this.listeners.forEach((cb) => cb());
@@ -209,6 +261,7 @@ class KioskSpeech implements SpeechProvider {
     return this.browser.hasVoice(lang);
   }
   listen(lang: Lang, h: ListenHandlers) {
+    this.cancelListening();
     if (this.engineName !== "wispr") return this.browser.listen(lang, h);
     this.wispr.listen(
       lang,
@@ -228,6 +281,10 @@ class KioskSpeech implements SpeechProvider {
   stopListening() {
     this.browser.stopListening();
     this.wispr.stopListening();
+  }
+  cancelListening() {
+    this.browser.cancelListening();
+    this.wispr.abort();
   }
   speak(text: string, lang: Lang) {
     return this.browser.speak(text, lang);

@@ -3,6 +3,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readFileSync } from "node:fs";
 import type { Db } from "./db.ts";
+import { cleanSession } from "./metrics.ts";
 import { issueTicket, TicketError, validateRequest, verifyTicket } from "./tickets.ts";
 import { transcribe, WisprError } from "./wispr.ts";
 
@@ -103,11 +104,9 @@ export function createApp(opts: AppOptions) {
       if (method === "PUT" && path.startsWith("/api/metrics/sessions/")) {
         const id = decodeURIComponent(path.slice("/api/metrics/sessions/".length));
         if (!/^[\w-]{1,64}$/.test(id)) throw new HttpError(400, "bad session id");
-        const data = await readJson(req);
-        if (!data || typeof data !== "object") throw new HttpError(400, "session must be an object");
-        // Counts and timings only: drop anything that looks like free text before storing.
-        const clean = JSON.stringify(data, (key, value) => (key === "heard" || key === "transcript" || key === "text" ? undefined : value));
-        if (clean.length > 8_000) throw new HttpError(413, "session too large");
+        const data = cleanSession(await readJson(req), id);
+        if (!data) throw new HttpError(400, "invalid session metrics");
+        const clean = JSON.stringify(data);
         db.prepare(
           "INSERT INTO sessions (id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at",
         ).run(id, clean, new Date().toISOString());
@@ -120,8 +119,7 @@ export function createApp(opts: AppOptions) {
       }
 
       if (method === "DELETE" && path === "/api/metrics/sessions") {
-        db.prepare("DELETE FROM sessions").run();
-        return send(res, 204, null);
+        throw new HttpError(405, "saved metrics cannot be deleted through the public demo");
       }
 
       throw new HttpError(404, "not found");

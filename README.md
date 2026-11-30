@@ -18,7 +18,7 @@ docker compose up --build
 Then open **http://localhost:3000**. This starts two containers: the web app (nginx, port 3000) and the API (`/api`, reached through nginx).
 
 - No API keys and no `.env` file are needed.
-- **Optional, better speech:** put a Wispr Flow key in `.env` as `WISPR_API_KEY=...` and run `docker compose up --build` again. The kiosk then records your voice and the API sends it to Wispr for transcription. The key stays on the server and is never sent to the browser. The footer shows which engine is listening ("Wispr Flow speech" or "Browser speech"). If Wispr fails twice in a row, the kiosk switches back to browser speech by itself.
+- **Optional Wispr speech (accuracy requires validation):** put a Wispr Flow key in `.env` as `WISPR_API_KEY=...` and run `docker compose up --build` again. The kiosk then records your voice and the API sends it to Wispr for transcription. The key stays on the server and is never sent to the browser. The footer shows which engine is listening ("Wispr Flow speech" or "Browser speech"). If Wispr fails twice in a row, the kiosk switches back to browser speech by itself.
 - Use **Chrome or Edge** for speech recognition, and allow the microphone when asked. `localhost` counts as a secure context.
 - In other browsers, or if the mic is blocked, use the **"Station helper: type instead"** box. It runs the same flow.
 
@@ -34,7 +34,7 @@ Then open **http://localhost:3000**. This starts two containers: the web app (ng
 Without Docker (Node 22.13+; Node 24 recommended):
 
 ```bash
-npm install
+npm ci
 npm run dev:api  # API on :8080 (SQLite in ./data)
 npm run dev      # http://localhost:3000, forwards /api to :8080
 npm test         # parser, matcher, conversation, audio and API server tests
@@ -48,6 +48,7 @@ The kiosk also runs without the API (just `npm run dev`). Tickets are then issue
 |---|---|
 | `/` | The ticket machine on a station platform, next to a yellow **स्केलर × विस्पर / SCALER × WISPR** station board. Tap its **screen** to zoom into the kiosk, or tap its **mic** to start speaking straight away. **View machine** zooms back out, and a printed ticket slides out of the tray. |
 | `/kiosk` | The kiosk on its own, full screen (also `/?kiosk`) |
+| `/try` | Guided walkthrough for a station clarification, journey correction and ticket verification, with a typed fallback. |
 | `/compare` | The same task as a manual form, timed against the last voice request, with a check that both produce identical ticket details |
 | `/admin` | Session metrics: language, turns, corrections, recognition failures, helper fallback, time to ticket, plus charts of the language mix and voice vs form time. Saved by the API in SQLite (counts and timings only; no audio or transcripts are stored). |
 | `/verify/:id` | What a ticket checker sees after scanning the QR code on a ticket: **✓ Genuine** with the journey details, or **✗ Not valid** for an unknown or altered ticket |
@@ -93,7 +94,7 @@ The kiosk also runs without the API (just `npm run dev`). Tickets are then issue
 | Situation | What the kiosk does |
 |---|---|
 | Noise or unclear speech | Says "Shor zyada hai, mic ke paas aakar boliye" (too noisy, come closer). After 2 failures it shows common destinations as big cards. |
-| Mixed languages | Parses all six languages at once and replies in the language most of the words were in. |
+| Mixed languages | Uses multilingual parsing dictionaries and a language heuristic; recognition accuracy depends on the speech engine and device. |
 | Passenger wants another language | Tap a language button, or say "Tamil mein bolo" (speak in Tamil). |
 | Language or voice not supported by the browser | Explains the fallback and offers "speak in Hindi" or "helper types instead". |
 | Mic blocked or no speech recognition | Opens a separate text input for a station helper. |
@@ -128,3 +129,21 @@ These are optional. See `.env.example`. All values have defaults, and the app st
 - **API:** Node 24 with built-in SQLite and `node:http`, no runtime dependencies.
 - **Tests:** Vitest, covering the parser, station matcher, the whole conversation, audio encoding and the API.
 - **CI:** GitHub Actions runs the tests, the type check and build, and a Docker Compose run that issues and verifies a ticket.
+
+
+## Hackathon submission
+
+This is a Round 2 working prototype, with simulated travel data and payment. Start without secrets using `docker compose up --build`. The public CI checks tests, build, no-key Docker startup and ticket issuance/verification.
+
+- [Submission checklist](docs/submission-checklist.md): required GitHub, <=3-minute YouTube demo, text-readable PDF, optional live link, and remaining entrant actions.
+- [Pitch PDF](docs/pitch-deck.pdf) and [editable HTML](docs/pitch-deck.html).
+- [Demo script](docs/demo-script.md): one booking, station clarification, spoken correction and signed demo ticket.
+- [User test protocol and language support](docs/user-testing.md): blank observation template; no invented participant results.
+
+Wispr Flow used during development and optional Wispr API transcription inside the app are separate things. Supply genuine development evidence when requested by the round. Six translated interfaces do not establish six equally reliable recognizers; Bhojpuri uses Hindi recognition and voice.
+
+Server-issued tickets display the server's fare and journey/issue dates. Offline tickets remain visibly unverified demo copies. No actual booking, seat reservation or payment occurs.
+
+Public metrics accept only bounded structured fields; the public API cannot delete saved sessions. `/admin` can export observations and clear its local view. Anonymous demo telemetry is unverified and must not be presented as a controlled user study or adoption evidence. Saved-data maintenance is an operator database task.
+
+For a live demo, deploy both containers behind HTTPS with the database volume preserved. Check microphone permissions, same-origin `/api`, and QR verification from another device. Do not deploy only the static frontend if demonstrating signed ticket verification.

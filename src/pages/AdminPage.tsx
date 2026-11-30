@@ -43,7 +43,7 @@ export default function AdminPage() {
   }, []);
   const kiosk = all.filter((s) => s.mode === "voice");
   const assisted = kiosk.filter((s) => s.helperUsed);
-  const voice = kiosk.filter((s) => !s.helperUsed);
+  const voice = kiosk.filter((s) => !s.helperUsed && s.turns > 0);
   const tickets = voice.filter((s) => s.outcome === "ticket");
   const ttt = tickets.map(timeToTicket).filter((x): x is number => x !== undefined);
   const byLang = new Map<string, number>();
@@ -135,7 +135,7 @@ export default function AdminPage() {
               {[...all].reverse().map((s, i) => (
                 <tr key={s.uid ?? s.id} className="border-t border-slate-100">
                   <td className="px-3 py-2">{all.length - i}</td>
-                  <td className="px-3 py-2">{s.mode === "manual" ? "Manual form" : s.helperUsed ? "Assisted / typed" : "Voice only"}</td>
+                  <td className="px-3 py-2">{s.mode === "manual" ? "Manual form" : s.helperUsed ? "Assisted / typed" : s.turns > 0 ? "Speech, no typing" : "No speech recorded"}</td>
                   <td className="px-3 py-2">{s.langsUsed.map(langName).join(", ")}</td>
                   <td className="px-3 py-2">{s.turns}</td>
                   <td className="px-3 py-2">{s.taps}</td>
@@ -154,8 +154,14 @@ export default function AdminPage() {
           </table>
         </section>
 
+        <p className="text-sm text-slate-600">Public demo telemetry is unverified and may include developer or visitor trials. Export it before a controlled user study; keep participant notes separately.</p>
+        <button onClick={() => {
+          const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), evidence: "unverified prototype telemetry", sessions: all }, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob); const link = document.createElement("a");
+          link.href = url; link.download = "bolo-session-evidence.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }} className="self-start rounded-xl bg-rail-900 text-white px-4 py-3 font-semibold">Export session evidence</button>
         <button onClick={() => metrics.clear()} className="self-start rounded-xl border-2 border-red-600 text-red-700 px-4 py-2 font-semibold">
-          Reset metrics
+          Clear this view (saved sessions remain)
         </button>
       </main>
     </div>

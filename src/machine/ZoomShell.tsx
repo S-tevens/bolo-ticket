@@ -143,10 +143,14 @@ export default function ZoomShell() {
 
             {/* Platform floor, then the safety line, tactile strip, edge and track */}
             <div className="platform-floor shrink-0 flex flex-col">
+              <div className={`flex flex-wrap justify-center gap-3 px-4 pt-3 ${animating ? "invisible" : ""}`}>
+                <button onClick={() => zoomIn(true)} className="min-h-12 rounded-xl bg-rail-900 text-white px-6 py-2 font-bold focus-visible:ring-4 focus-visible:ring-saffron-500">बोलकर टिकट लें · Speak to book</button>
+                <button onClick={() => zoomIn(false)} className="min-h-12 rounded-xl border-2 border-rail-900 bg-white px-5 py-2 font-bold text-rail-900 focus-visible:ring-4 focus-visible:ring-saffron-500">स्क्रीन से शुरू करें · Use the screen</button>
+              </div>
               <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
                 Tap the <b>screen</b> or the <b>mic</b> to start · स्क्रीन या माइक छुएँ
                 <span className="block text-xs sm:text-sm text-slate-600 mt-0.5">
-                  <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
+                  <Link to="/kiosk" className="underline">Open the kiosk directly</Link> · <Link to="/try" className="underline">Try a sample booking</Link> · <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
                   <Link to="/admin" className="underline">Admin</Link>
                 </span>
               </p>

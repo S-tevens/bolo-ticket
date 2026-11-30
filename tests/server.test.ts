@@ -16,7 +16,7 @@ interface Started {
 async function start(wisprKey?: string, fetchImpl?: typeof fetch): Promise<Started> {
   const db = openDb(":memory:");
   const server = createServer(createApp({ db, secret: ticketSecret(db), wisprKey, fetchImpl }));
-  await new Promise<void>((r) => server.listen(0, r));
+  await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
   return { server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
 }
 
@@ -26,7 +26,7 @@ const goodTicket = { dest: "PPTA", adults: 2, children: 1, day: "tomorrow", payM
 describe("API without Wispr", () => {
   let s: Started;
   beforeAll(async () => (s = await start()));
-  afterAll(() => s.server.close());
+  afterAll(() => s?.server.close());
 
   it("reports health and that Wispr is off", async () => {
     expect(await (await fetch(`${s.base}/api/health`)).json()).toMatchObject({ ok: true, wispr: false, db: "ok" });
@@ -81,13 +81,15 @@ describe("API without Wispr", () => {
     const put = await fetch(`${s.base}/api/metrics/sessions/s-1`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: "s-1", turns: 3, heard: "do log patna", text: "secret" }),
+      body: JSON.stringify({ id: 1, mode: "voice", lang: "hi", outcome: "in-progress", startedAt: 100, helperUsed: false, turns: 3, taps: 1, corrections: 0, failures: 0, heard: "do log patna", text: "secret", unexpected: { private: "secret" } }),
     });
     expect(put.status).toBe(204);
     const list = await (await fetch(`${s.base}/api/metrics/sessions`)).json();
-    expect(list).toEqual([{ id: "s-1", turns: 3 }]);
-    expect((await fetch(`${s.base}/api/metrics/sessions`, { method: "DELETE" })).status).toBe(204);
-    expect(await (await fetch(`${s.base}/api/metrics/sessions`)).json()).toEqual([]);
+    expect(list).toEqual([expect.objectContaining({ uid: "s-1", turns: 3 })]);
+    expect(JSON.stringify(list)).not.toContain("secret");
+    expect(JSON.stringify(list)).not.toContain("do log patna");
+    expect((await fetch(`${s.base}/api/metrics/sessions`, { method: "DELETE" })).status).toBe(405);
+    expect(await (await fetch(`${s.base}/api/metrics/sessions`)).json()).toHaveLength(1);
   });
 
   it("returns JSON errors for bad requests", async () => {
@@ -106,7 +108,7 @@ describe("API with Wispr (mocked)", () => {
   }) as unknown as typeof fetch;
   let s: Started;
   beforeAll(async () => (s = await start("fl-test-key", fakeFetch)));
-  afterAll(() => s.server.close());
+  afterAll(() => s?.server.close());
 
   it("forwards audio with the key, the language and station vocabulary", async () => {
     const res = await fetch(`${s.base}/api/transcribe`, json({ audio: "UklGR".padEnd(400, "A"), lang: "bho" }));

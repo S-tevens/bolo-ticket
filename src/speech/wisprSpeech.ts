@@ -31,8 +31,11 @@ export class WisprListener {
   private workletUrl: string | null = null;
 
   listen(lang: Lang, h: ListenHandlers, onTranscribeFailed: () => void) {
-    this.stopListening();
+    this.abort();
     let finished = false;
+    let cancelled = false;
+    const controller = new AbortController();
+    const active = () => !cancelled && this.session === session;
     let stream: MediaStream | null = null;
     let ctx: AudioContext | null = null;
     const chunks: Float32Array[] = [];
@@ -41,13 +44,13 @@ export class WisprListener {
     const cleanup = () => {
       stream?.getTracks().forEach((t) => t.stop());
       void ctx?.close().catch(() => {});
-      this.session = null;
     };
 
     const fail = (err: RecognitionError) => {
       if (finished) return;
       finished = true;
       cleanup();
+      this.session = null;
       h.onError(err);
       h.onEnd();
     };
@@ -58,8 +61,7 @@ export class WisprListener {
       const rate = ctx?.sampleRate ?? 48_000;
       cleanup();
       if (!eos.heardSpeech) {
-        h.onError("no-speech");
-        h.onEnd();
+        if (active()) { this.session = null; h.onError("no-speech"); h.onEnd(); }
         return;
       }
       h.onInterim("…");
@@ -71,7 +73,9 @@ export class WisprListener {
         offset += c.length;
       }
       const audio = toBase64(encodeWav(downsample(all, rate, TARGET_RATE)));
-      const result = await api.transcribe(audio, lang);
+      const result = await api.transcribe(audio, lang, controller.signal);
+      if (!active()) return;
+      this.session = null;
       if (!result) {
         onTranscribeFailed();
         h.onError("network");
@@ -84,9 +88,17 @@ export class WisprListener {
       h.onEnd();
     };
 
-    this.session = {
-      stop: (reason) => (reason === "user" ? void finish() : fail("aborted")),
+    const session: Session = {
+      stop: (reason) => {
+        if (reason === "user") { void finish(); return; }
+        cancelled = true;
+        finished = true;
+        controller.abort();
+        cleanup();
+        if (this.session === session) this.session = null;
+      },
     };
+    this.session = session;
 
     (async () => {
       try {
@@ -102,6 +114,7 @@ export class WisprListener {
         ctx = new AudioContext();
         this.workletUrl ??= URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
         await ctx.audioWorklet.addModule(this.workletUrl);
+        if (!active()) return cleanup();
         const source = ctx.createMediaStreamSource(stream);
         const tap = new AudioWorkletNode(ctx, "bolo-tap");
         const frameMs = (128 / ctx.sampleRate) * 1000;

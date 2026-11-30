@@ -113,7 +113,7 @@ The kiosk also runs without the API (just `npm run dev`). Tickets are then issue
 
 Everything is local JSON in `src/data/`:
 
-- `stations.json`: 52 stations, including New Delhi, Mumbai CSMT and Vijayawada Junction, with multilingual aliases and sample distances for demo fares
+- `stations.json`: 52 curated stations (including New Delhi, Mumbai CSMT and Vijayawada Junction) with multilingual aliases, plus a nationwide directory for 8,967 coded stations in total, from the curated catalog and the [DataMeet CC0 directory](https://github.com/datameet/railways/tree/e0c538a1e41ae5eace454d2818902e1065608e16). Imported records match by exact catalog name or standalone code. The snapshot can omit new or renamed stations. Sample fares use straight-line distance for imported coordinates, with a base demo fare when coordinates are missing. The directory does not provide live routes or service availability. Refresh with `python3 scripts/import-india-stations.py /path/to/stations.json`.
 - `trains.json`: 10 fictional trains
 - `fares.json`: a fictional fare formula
 - `stationInfo.json`: platform, toilet, water and other station facts

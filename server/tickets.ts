@@ -13,9 +13,9 @@ interface StationRecord {
 }
 
 const dataDir = new URL("../src/data/", import.meta.url);
-const stationData = JSON.parse(readFileSync(new URL("stations.json", dataDir), "utf8")) as { origin: string; stations: StationRecord[] };
+const stationData = JSON.parse(readFileSync(new URL("stations.json", dataDir), "utf8")) as { origin: string; stations: StationRecord[]; directory: StationRecord[] };
 const fareTable = JSON.parse(readFileSync(new URL("fares.json", dataDir), "utf8")) as FareTable;
-const STATIONS = new Map(stationData.stations.map((s) => [s.code, s]));
+const STATIONS = new Map([...stationData.stations, ...stationData.directory].map((s) => [s.code, s]));
 export const ORIGIN_CODE = stationData.origin;
 
 export const PAY_METHODS = ["upi", "cash"] as const;

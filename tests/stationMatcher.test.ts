@@ -64,3 +64,7 @@ it.each([
 ])("matches the new destination in %s", (text, code) => {
   expect(matchStations(text, { excludeOrigin: true })[0]?.station.code).toBe(code);
 });
+
+it.each(["two adults to Ajmer JN", "a i i"])("finds imported Ajmer from %s", (text) => {
+  expect(matchStations(text, { excludeOrigin: true })[0]?.station.code).toBe("AII");
+});

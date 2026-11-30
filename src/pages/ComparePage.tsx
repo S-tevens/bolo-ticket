@@ -57,7 +57,7 @@ export default function ComparePage() {
   const field = "w-full min-h-12 rounded-xl border-2 border-slate-300 px-3 text-lg bg-white";
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="secondary-page comparison-page min-h-screen bg-slate-100">
       <header className="bg-rail-900 text-white px-4 py-4">
         <div className="max-w-5xl mx-auto flex flex-wrap gap-3 items-center justify-between">
           <h1 className="text-2xl font-extrabold">Voice vs manual form</h1>

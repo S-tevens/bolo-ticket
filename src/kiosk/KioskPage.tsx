@@ -101,12 +101,17 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
   }, [updatedFields]);
   useEffect(() => {
     if (state.screen === "welcome") return;
-    const frame = requestAnimationFrame(() => { questionHeading.current?.focus({ preventScroll: true }); questionHeading.current?.scrollIntoView({ block: "start" }); });
+    const frame = requestAnimationFrame(() => {
+      questionHeading.current?.focus({ preventScroll: true });
+      const compact = !largeText && window.matchMedia("(min-width: 700px) and (max-height: 950px)").matches;
+      if (compact) window.scrollTo(0, 0);
+      else questionHeading.current?.scrollIntoView({ block: "nearest" });
+    });
     return () => cancelAnimationFrame(frame);
-  }, [state.screen]);
+  }, [state.screen, largeText]);
   useEffect(() => {
     if (!updatedFields.length) return;
-    const frame = requestAnimationFrame(() => { questionHeading.current?.focus({ preventScroll: true }); questionHeading.current?.scrollIntoView({ block: "start" }); });
+    const frame = requestAnimationFrame(() => { questionHeading.current?.focus({ preventScroll: true }); questionHeading.current?.scrollIntoView({ block: "nearest" }); });
     return () => cancelAnimationFrame(frame);
   }, [updatedFields]);
   const correctionLabels: Record<JourneyField, PhraseKey> = { to: "ui.updatedDestination", people: "ui.updatedPeople", when: "ui.updatedDate", class: "ui.updatedClass" };
@@ -131,7 +136,7 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
 
   const welcome = state.screen === "welcome";
   return (
-    <div lang={state.lang === "bho" ? "hi" : state.lang} className={`kiosk-app min-h-screen flex flex-col ${!largeText && !welcome && state.screen !== "ticket" ? "kiosk-compact" : ""}`}>
+    <div lang={state.lang === "bho" ? "hi" : state.lang} className={`kiosk-app min-h-screen flex flex-col ${!largeText ? "kiosk-compact" : ""}`}>
       <header className="kiosk-header no-print">
         <div className="kiosk-header-inner">
           <div className="brand-lockup">

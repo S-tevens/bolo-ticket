@@ -64,7 +64,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="secondary-page evidence-page min-h-screen bg-slate-100">
       <header className="bg-rail-900 text-white px-4 py-4">
         <div className="max-w-5xl mx-auto flex flex-wrap gap-3 items-center justify-between">
           <h1 className="text-2xl font-extrabold">Bolo Ticket · Demo evidence</h1>
@@ -92,7 +92,9 @@ export default function AdminPage() {
         </section>
 
         {(byLang.size > 0 || voiceConfirm !== undefined || formConfirm !== undefined) && (
-          <section className="grid md:grid-cols-2 gap-3">
+          <details className="evidence-disclosure">
+            <summary>Language and timing breakdown</summary>
+            <section className="grid md:grid-cols-2 gap-3">
             {byLang.size > 0 && (
               <div className="bg-white rounded-2xl shadow-sm p-4">
                 <h2 className="font-bold mb-3">Sessions by language</h2>
@@ -112,10 +114,13 @@ export default function AdminPage() {
                 />
               </div>
             )}
-          </section>
+            </section>
+          </details>
         )}
 
-        <section className="bg-white rounded-2xl shadow-sm overflow-x-auto">
+        <details className="evidence-disclosure">
+          <summary>Session details ({all.length})</summary>
+          <section className="evidence-table bg-white rounded-2xl shadow-sm overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
@@ -152,7 +157,8 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
-        </section>
+          </section>
+        </details>
 
         <p className="text-sm text-slate-600">Public demo telemetry is unverified and may include developer or visitor trials. Export it before a controlled user study; keep participant notes separately.</p>
         <button onClick={() => {

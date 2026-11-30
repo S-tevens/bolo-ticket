@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export default function TryDemoPage() {
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-10 text-rail-900">
+    <main className="secondary-page guide-page min-h-screen bg-slate-100 px-4 py-10 text-rail-900">
       <div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow-sm sm:p-10">
         <h1 className="text-3xl font-extrabold">Try a booking with Bolo Ticket</h1>
         <p className="mt-3 text-lg">See how the kiosk resolves a station name and lets you change your journey before payment.</p>

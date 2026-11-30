@@ -9,10 +9,10 @@ import type { Kiosk } from "../useKiosk";
 export function TicketScreen({ k }: { k: Kiosk }) {
   const { lang, helpAnswer } = k.state;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="issued-ticket-screen flex flex-col gap-4">
       <div className="ticket-success no-print"><CheckIcon className="w-7 h-7" /><div><strong>{t("ui.paymentComplete", lang)}</strong><p>{t("ui.printHint", lang)}</p></div></div>
       <TicketCard state={k.state} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
+      <div className="issued-ticket-actions grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
         <BigButton onClick={() => window.print()}>
           <PrintIcon /> <Bi k="ui.printPdf" lang={lang} />
         </BigButton>
@@ -20,7 +20,7 @@ export function TicketScreen({ k }: { k: Kiosk }) {
           <Bi k="ui.newTicket" lang={lang} />
         </BigButton>
       </div>
-      <Card className="no-print">
+      <Card className="issued-ticket-help no-print">
         <div className="text-lg text-slate-500 mb-1">{t("helpPrompt", lang)}</div>
         {helpAnswer && <div className="text-2xl font-bold text-rail-900">{helpAnswer}</div>}
         <details className="sample-disclosure"><summary>{t("ui.sampleInfo", lang)}</summary><SampleTrains k={k} /></details>

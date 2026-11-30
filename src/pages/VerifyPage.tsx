@@ -29,7 +29,7 @@ export default function VerifyPage() {
   }, [id, sig]);
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col">
+    <div className="secondary-page verification-page min-h-screen bg-slate-100 flex flex-col">
       <header className="bg-rail-900 text-white px-4 py-4">
         <div className="max-w-xl mx-auto flex items-center justify-between">
           <h1 className="text-xl font-extrabold">Bolo Ticket · Ticket check</h1>

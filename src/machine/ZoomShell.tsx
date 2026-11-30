@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import KioskPage from "../kiosk/KioskPage";
 import { MachineView } from "./MachineView";
@@ -7,7 +7,6 @@ import { FitBox } from "./FitBox";
 type Phase = "machine" | "zooming-in" | "kiosk" | "zooming-out";
 
 const DURATION = 700;
-const HINT_DELAY_MS = 5_000;
 const EASE = "cubic-bezier(0.65, 0, 0.25, 1)";
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -78,14 +77,6 @@ export default function ZoomShell() {
   }, [phase, zoomedStyle]);
 
   const showMachine = phase !== "kiosk";
-  // Show the callout after five seconds and retain it until entry into the kiosk.
-  const [hint, setHint] = useState(false);
-  useEffect(() => {
-    setHint(false);
-    if (phase !== "machine") return;
-    const id = window.setTimeout(() => setHint(true), HINT_DELAY_MS);
-    return () => window.clearTimeout(id);
-  }, [phase]);
   const animating = phase === "zooming-in" || phase === "zooming-out";
 
   return (
@@ -141,7 +132,7 @@ export default function ZoomShell() {
               </div>
 
               <div className="station-scene flex items-end justify-center">
-                <FitBox id="home-machine" className="home-machine-fit"><MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} hint={hint} /></FitBox>
+                <FitBox id="home-machine" className="home-machine-fit"><MachineView ref={screenRef} onOpenScreen={() => zoomIn(false)} onMic={() => zoomIn(true)} ticket={ticket} /></FitBox>
                 <img className="platform-queue" src="/images/station-ticket-queue.png" alt="" aria-hidden="true" width="1774" height="887" decoding="async" />
               </div>
             </div>

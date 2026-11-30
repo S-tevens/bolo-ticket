@@ -131,7 +131,7 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
 
   const welcome = state.screen === "welcome";
   return (
-    <div lang={state.lang === "bho" ? "hi" : state.lang} className="kiosk-app min-h-screen flex flex-col">
+    <div lang={state.lang === "bho" ? "hi" : state.lang} className={`kiosk-app min-h-screen flex flex-col ${!largeText && !welcome && state.screen !== "ticket" ? "kiosk-compact" : ""}`}>
       <header className="kiosk-header no-print">
         <div className="kiosk-header-inner">
           <div className="brand-lockup">

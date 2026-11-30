@@ -13,7 +13,7 @@ export function PaymentScreen({ k }: { k: Kiosk }) {
   const [qr, setQr] = useState<string>("");
 
   useEffect(() => {
-    QRCode.toDataURL(`BOLO-TICKET DEMO — NOT A PAYMENT REQUEST — amount ${fare.total}`, { margin: 1, width: 280 })
+    QRCode.toDataURL(`BOLO-TICKET SAMPLE — NOT A PAYMENT REQUEST — amount ${fare.total}`, { margin: 1, width: 280 })
       .then(setQr)
       .catch(() => setQr(""));
   }, [fare.total]);

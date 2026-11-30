@@ -39,7 +39,7 @@ export const MachineView = forwardRef<HTMLButtonElement, Props>(function Machine
           <div className="text-right leading-tight">
             <div className="text-[clamp(8px,2.2vw,11px)] text-white/80">Chennai Central</div>
             <div className="text-[clamp(8px,2.2vw,11px)] flex items-center gap-1 justify-end">
-              <span className="led-pulse w-2 h-2 rounded-full bg-emerald-400" /> DEMO
+              <span className="led-pulse w-2 h-2 rounded-full bg-emerald-400" /> SAMPLE
             </div>
           </div>
         </div>
@@ -165,7 +165,7 @@ function MiniWelcome() {
           Bolo Ticket <span className="text-saffron-500">· बोलो टिकट</span>
         </span>
         <span className="rounded bg-red-600 font-bold" style={{ fontSize: "2.6cqw", padding: "0.4cqw 1.4cqw" }}>
-          DEMO
+          SAMPLE
         </span>
       </div>
       <div className="bg-rail-900 flex justify-center flex-wrap" style={{ gap: "1.2cqw", padding: "0 4cqw 2.4cqw" }}>

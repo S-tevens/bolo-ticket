@@ -32,8 +32,8 @@ export function ticketDetails(state: KioskState, issuedAt: Date) {
   if (issued) {
     const dates = ticketDates("today", new Date(issued.issuedAt));
     const [year, month, day] = issued.travelDate.split("-");
-    return { ...dates, journeyDate: `${day}/${month}/${year}`, fare: issued.fare.total, fareWords: `RUPEES ${amountWords(issued.fare.total).toUpperCase()} ONLY`, reference: issued.id, payment: state.payMethod === "upi" ? "DEMO UPI" : "DEMO CASH" };
+    return { ...dates, journeyDate: `${day}/${month}/${year}`, fare: issued.fare.total, fareWords: `RUPEES ${amountWords(issued.fare.total).toUpperCase()} ONLY`, reference: issued.id, payment: state.payMethod === "upi" ? "SIMULATED UPI" : "SIMULATED CASH" };
   }
   const fare = fareFor(state.order).total;
-  return { ...ticketDates(state.order.day, issuedAt), fare, fareWords: `RUPEES ${amountWords(fare).toUpperCase()} ONLY`, reference: state.ticketNo ?? "DEMO", payment: state.payMethod === "upi" ? "DEMO UPI" : "DEMO CASH" };
+  return { ...ticketDates(state.order.day, issuedAt), fare, fareWords: `RUPEES ${amountWords(fare).toUpperCase()} ONLY`, reference: state.ticketNo ?? "SAMPLE", payment: state.payMethod === "upi" ? "SIMULATED UPI" : "SIMULATED CASH" };
 }

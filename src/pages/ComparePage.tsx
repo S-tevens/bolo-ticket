@@ -149,7 +149,7 @@ export default function ComparePage() {
               </>
             ) : (
               <p className="text-slate-500">
-                Run the demo request on the <Link to="/" className="underline">kiosk</Link> (confirm it), then fill the form with the same details.
+                Run the sample request on the <Link to="/" className="underline">kiosk</Link> (confirm it), then fill the form with the same details.
               </p>
             )}
           </div>

@@ -6,8 +6,8 @@ describe("dynamic ticket fields", () => {
   it("uses the confirmed request's fare rather than artwork values", () => {
     const start = step(initialState("en"), { type: "start" }).state;
     const state = step(start, { type: "utterance", text: "two adults and one child to Ranchi general tomorrow", confidence: 1 }).state;
-    const result = ticketDetails({ ...state, ticketNo: "DEMO-ABC123", payMethod: "upi" }, new Date("2026-11-29T12:00:00Z"));
-    expect(result).toMatchObject({ fare: 1025, fareWords: "RUPEES ONE THOUSAND TWENTY FIVE ONLY", reference: "DEMO-ABC123", payment: "DEMO UPI", journeyDate: "30/11/2026" });
+    const result = ticketDetails({ ...state, ticketNo: "SAMPLE-ABC123", payMethod: "upi" }, new Date("2026-11-29T12:00:00Z"));
+    expect(result).toMatchObject({ fare: 1025, fareWords: "RUPEES ONE THOUSAND TWENTY FIVE ONLY", reference: "SAMPLE-ABC123", payment: "SIMULATED UPI", journeyDate: "30/11/2026" });
   });
   it("uses the Indian calendar date across midnight and a month boundary", () => {
     expect(ticketDates("tomorrow", new Date("2026-11-29T20:00:00Z"))).toEqual({ issuedDate: "30/11/2026", journeyDate: "01/12/2026", issuedTime: "01:30" });

@@ -146,7 +146,7 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="demo-badge">DEMO</span>
+            <span className="demo-badge">SAMPLE</span>
             {onExit && <button onClick={onExit} className="machine-link">{t("ui.viewMachine", state.lang)}</button>}
           </div>
         </div>
@@ -214,7 +214,7 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
               <ol className="journey-guide">
                 <li><span>01</span><div><strong>Tell us where</strong><p>Say your station and passenger count.</p></div></li>
                 <li><span>02</span><div><strong>Check the details</strong><p>Listen back and change anything.</p></div></li>
-                <li><span>03</span><div><strong>Pay & collect</strong><p>Try demo UPI or cash, then print.</p></div></li>
+                <li><span>03</span><div><strong>Pay & collect</strong><p>Try simulated UPI or cash, then print.</p></div></li>
               </ol>
               <div className="sidebar-note">6 languages · Voice + touch + typing</div>
             </> : <SlotChips state={state} updatedFields={updatedFields} />}
@@ -227,7 +227,7 @@ export default function KioskPage({ onExit, micRequest = 0, onTicket }: KioskPag
         <span className="speech-engine" title="Speech-to-text engine in use">
           🎙 {k.engine === "wispr" ? "Wispr Flow speech" : "Browser speech"}
         </span>
-        <nav aria-label="Demo tools"><Link to="/compare">Voice vs form</Link><Link to="/admin">Demo evidence</Link></nav>
+        <nav aria-label="Booking tools"><Link to="/compare">Voice vs form</Link><Link to="/admin">Booking evidence</Link></nav>
       </footer>
     </div>
   );

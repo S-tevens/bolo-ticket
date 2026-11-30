@@ -55,8 +55,8 @@ export default function AdminPage() {
   const tiles = [
     ["Voice-only sessions", String(voice.length)],
     ["Assisted / typed sessions", String(assisted.length)],
-    ["Demo tickets · all input routes", String(kiosk.filter(s => s.outcome === "ticket").length)],
-    ["Demo tickets · voice only", String(tickets.length)],
+    ["Sample tickets · all input routes", String(kiosk.filter(s => s.outcome === "ticket").length)],
+    ["Sample tickets · voice only", String(tickets.length)],
     ["Median time · voice only", fmtSeconds(median(ttt))],
     ["Voice-only completion", voice.length ? `${Math.round((tickets.length / voice.length) * 100)}%` : "—"],
     ["Corrections · voice only", String(voice.reduce((n, s) => n + s.corrections, 0))],
@@ -67,7 +67,7 @@ export default function AdminPage() {
     <div className="secondary-page evidence-page min-h-screen bg-slate-100">
       <header className="bg-rail-900 text-white px-4 py-4">
         <div className="max-w-5xl mx-auto flex flex-wrap gap-3 items-center justify-between">
-          <h1 className="text-2xl font-extrabold">Bolo Ticket · Demo evidence</h1>
+          <h1 className="text-2xl font-extrabold">Bolo Ticket · Booking evidence</h1>
           <nav className="flex gap-4 text-white/90 underline">
             <Link to="/">Kiosk</Link>
             <Link to="/compare">Voice vs form</Link>
@@ -160,7 +160,7 @@ export default function AdminPage() {
           </section>
         </details>
 
-        <p className="text-sm text-slate-600">Public demo telemetry is unverified and may include developer or visitor trials. Export it before a controlled user study; keep participant notes separately.</p>
+        <p className="text-sm text-slate-600">Public prototype telemetry is unverified and may include developer or visitor trials. Export it before a controlled user study; keep participant notes separately.</p>
         <button onClick={() => {
           const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), evidence: "unverified prototype telemetry", sessions: all }, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob); const link = document.createElement("a");

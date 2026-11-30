@@ -123,7 +123,7 @@ export default function ZoomShell() {
                 </div>
                 <div className="rounded-lg bg-rail-900 text-white px-5 py-2 shadow-lg text-center leading-tight border-b-4 border-saffron-500">
                   <div className="text-lg font-extrabold">टिकट खिड़की · Ticket counter</div>
-                  <div className="text-xs text-white/75">Unreserved / General · Platform 1 · Chennai Central (demo)</div>
+                  <div className="text-xs text-white/75">Unreserved / General · Platform 1 · Chennai Central (sample)</div>
                 </div>
               </div>
 
@@ -134,7 +134,7 @@ export default function ZoomShell() {
                   </div>
                 </figure>
                 <h1>A ticket starts <br />with a <em>conversation.</em></h1>
-                <p>Speak in your language, check the journey, and collect your demo ticket.</p>
+                <p>Speak in your language, check the journey, and collect your sample ticket.</p>
                 <div className="home-actions"><button className="station-start" onClick={() => zoomIn(true)}><span>Start your ticket <span aria-hidden="true">→</span></span><small lang="hi">शुरू करें</small></button>
                   <button className="home-touch" onClick={() => zoomIn(false)}>Use touch or type · टाइप करें</button></div>
                 <Link className="station-caption station-guide" to="/try">Follow a guided booking <span aria-hidden="true">↗</span></Link>
@@ -151,7 +151,7 @@ export default function ZoomShell() {
               <p className={`text-center text-slate-700 text-sm sm:text-base px-4 pt-2 pb-2 leading-snug transition-opacity ${animating ? "opacity-0" : "opacity-100"}`}>
                 <span className="block text-sm text-slate-700">
                   <Link to="/compare" className="underline">Voice vs form</Link> ·{" "}
-                  <Link to="/admin" className="underline">Demo evidence</Link>
+                  <Link to="/admin" className="underline">Booking evidence</Link>
                 </span>
               </p>
               <div className="h-1.5 bg-yellow-400" aria-hidden />

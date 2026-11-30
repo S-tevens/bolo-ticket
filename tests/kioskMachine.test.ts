@@ -45,7 +45,7 @@ describe("the demo script: Do log Patna -> pick station -> change to three -> pa
 
     const r6 = run([say("haan"), { type: "choosePay", method: "upi" }, { type: "paid" }], r5.state);
     expect(r6.state.screen).toBe("ticket");
-    expect(r6.state.ticketNo).toMatch(/^DEMO-/);
+    expect(r6.state.ticketNo).toMatch(/^SAMPLE-/);
     expect(r6.metrics).toEqual(expect.arrayContaining(["confirmed", "ticket"]));
 
     const r7 = run([say("Platform kahan hai?")], r6.state);
@@ -172,7 +172,7 @@ describe("ticket issue", () => {
 
   it("falls back to an offline demo number without the API", () => {
     const r = step(atPayment(), { type: "paid" });
-    expect(r.state.ticketNo).toMatch(/^DEMO-/);
+    expect(r.state.ticketNo).toMatch(/^SAMPLE-/);
     expect(r.state.ticketSig).toBeNull();
   });
 });

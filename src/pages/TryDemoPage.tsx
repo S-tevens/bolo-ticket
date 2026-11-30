@@ -14,7 +14,7 @@ export default function TryDemoPage() {
           <li>Confirm the revised journey, simulate payment and open the verification link on the ticket. Check that both screens show the same journey and fare.</li>
         </ol>
         <p className="mt-6 rounded-xl bg-amber-50 p-4">If the mic is unavailable, choose <strong>Type instead</strong> and enter the same phrases. This uses the same booking flow and is recorded as assisted input.</p>
-        <p className="mt-4 text-sm text-slate-600">Demo fares and payments only. Tickets are not valid for travel.</p>
+        <p className="mt-4 text-sm text-slate-600">Fares and payments are simulated. Tickets are not valid for travel.</p>
       </div>
     </main>
   );
